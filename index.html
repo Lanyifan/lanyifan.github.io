@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>常用命令速查</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --border: #e3e6ec;
+    --text: #171a21;
+    --text-2: #5b6271;
+    --accent: #1d63ed;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --card: #151b24;
+      --border: #252e3b;
+      --text: #e6ecf5;
+      --text-2: #9aa6b8;
+      --accent: #6ea8ff;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 64px 20px 80px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+
+  .sub {
+    margin: 8px 0 0;
+    color: var(--text-2);
+    font-size: 13.5px;
+  }
+
+  .list {
+    margin-top: 32px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background .12s ease;
+  }
+
+  .item:last-child { border-bottom: 0; }
+
+  .item:hover { background: var(--bg); }
+
+  .item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .name {
+    font-weight: 600;
+    font-size: 14.5px;
+  }
+
+  .name small {
+    display: block;
+    margin-top: 2px;
+    font-weight: 400;
+    font-size: 12.5px;
+    color: var(--text-2);
+  }
+
+  .arrow {
+    flex: 0 0 auto;
+    color: var(--text-2);
+    font-size: 14px;
+    transition: transform .12s ease, color .12s ease;
+  }
+
+  .item:hover .arrow { color: var(--accent); transform: translateX(3px); }
+
+  footer {
+    margin-top: 28px;
+    color: var(--text-2);
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  @media (max-width: 520px) {
+    .wrap { padding: 40px 16px 56px; }
+    h1 { font-size: 21px; }
+    .item { padding: 14px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+    .item:hover .arrow { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>常用命令速查</h1>
+  <p class="sub">日常手册合集，点开即查。</p>
+
+  <nav class="list">
+    <a class="item" href="./git-commands.html">
+      <span class="name">Git 命令速查<small>203 条 · git 2.54.0</small></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="item" href="./linux-commands.html">
+      <span class="name">Linux 命令速查<small>624 条 · linux-command</small></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+
+    <a class="item" href="./docker-commands.html">
+      <span class="name">Docker 命令速查<small>60 条 · docker 29.10.1 / compose v5.8.1</small></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
+
+    <!--
+      新增条目：复制上面任意一个 <a class="item">…</a> 整段，放到这里，
+      只需改两处 —— href 指向新页面路径，文字改标题与说明。示例：
+
+      <a class="item" href="./sql-commands.html">
+        <span class="name">SQL 命令速查<small>120 条 · mysql 8.0</small></span>
+        <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    -->
+  </nav>
+
+  <footer>离线可用 · 无需联网</footer>
+</div>
+</body>
+</html>
