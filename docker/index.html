@@ -1,1 +1,1836 @@
 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docker 命令速查</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f6;
+    --border: #e3e6ec;
+    --border-strong: #d2d7e0;
+    --text: #171a21;
+    --text-2: #5b6271;
+    --text-3: #878e9c;
+    --accent: #1d63ed;
+    --accent-soft: #e8f0fe;
+    --accent-text: #1148b8;
+    --danger: #c0392b;
+    --danger-soft: #fdecea;
+    --warn: #9a6200;
+    --warn-soft: #fdf3e2;
+    --ok: #17795e;
+    --ok-soft: #e6f4ef;
+    --code-bg: #11151d;
+    --code-text: #e6edf7;
+    --shadow: 0 1px 2px rgba(16, 22, 34, .05), 0 8px 24px -12px rgba(16, 22, 34, .18);
+    --radius: 10px;
+    /* 吸顶表头与右侧详情栏要对齐工具条底边，高度由 JS 实测后覆盖 */
+    --toolbar-h: 60px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --surface: #151b24;
+      --surface-2: #1b222c;
+      --border: #252e3b;
+      --border-strong: #34404f;
+      --text: #e6ecf5;
+      --text-2: #9aa6b8;
+      --text-3: #6f7c8f;
+      --accent: #6ea8ff;
+      --accent-soft: #16253c;
+      --accent-text: #a8cbff;
+      --danger: #ff8c80;
+      --danger-soft: #3a1d1b;
+      --warn: #f2bb61;
+      --warn-soft: #362a15;
+      --ok: #6fd3b3;
+      --ok-soft: #14312a;
+      --code-bg: #0a0e14;
+      --code-text: #dbe6f5;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px -16px rgba(0, 0, 0, .7);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* ---------- header ---------- */
+  header.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .title-block p {
+    margin: 4px 0 0;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+
+  .title-block code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    margin: 0 0 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .search {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 200px;
+  }
+
+  .search svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-3);
+    pointer-events: none;
+  }
+
+  .search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 74px 0 38px;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  .search input::placeholder { color: var(--text-3); }
+
+  .search input:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 2px 10px -4px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .search .kbd {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    padding: 1px 6px;
+    background: var(--surface-2);
+    pointer-events: none;
+  }
+
+  .search .clear-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .search.has-value .clear-btn { display: block; }
+  .search.has-value .kbd { display: none; }
+
+  .chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 6px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+
+  .chip:hover { border-color: var(--text-3); color: var(--text); }
+
+  .chip:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .count {
+    color: var(--text-3);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ---------- layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* 表格在卡片内独立滚动：吸顶表头只贴卡片顶边，不再依赖工具条偏移。
+     高度按视口扣除工具条留白，避免整页被 69 行表格拉成超长滚动。 */
+  .table-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100vh - var(--toolbar-h) - 40px);
+    border-radius: inherit;
+  }
+
+  table.cmds {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  table.cmds thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  table.cmds tbody tr {
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background .12s;
+  }
+
+  table.cmds tbody tr:last-child { border-bottom: 0; }
+
+  table.cmds tbody tr:hover { background: var(--surface-2); }
+
+  table.cmds tbody tr:focus-visible {
+    outline: none;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  table.cmds tbody tr.active {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  table.cmds td {
+    padding: 11px 14px;
+    vertical-align: top;
+  }
+
+  td.col-cmd {
+    white-space: nowrap;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  td.col-cmd .prefix { color: var(--text-3); font-weight: 400; }
+
+  td.col-desc { color: var(--text-2); min-width: 180px; }
+
+  td.col-opts { color: var(--text-3); font-family: var(--mono); font-size: 11.5px; }
+
+  mark {
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--sans);
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: 1px;
+  }
+
+  .badge.risk { background: var(--danger-soft); color: var(--danger); margin-left: 6px; }
+  .badge.cat { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+
+  .empty {
+    padding: 56px 20px;
+    text-align: center;
+    color: var(--text-3);
+  }
+
+  .empty strong { display: block; color: var(--text-2); font-size: 15px; margin-bottom: 4px; }
+
+  /* ---------- detail panel ---------- */
+  aside.detail {
+    position: sticky;
+    top: calc(var(--toolbar-h) + 12px);
+    height: calc(100vh - var(--toolbar-h) - 40px);
+    max-height: calc(100vh - var(--toolbar-h) - 28px);
+    min-height: 220px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .detail-head {
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+
+  .detail-head h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+
+  .detail-head .meta {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .icon-btn:hover { color: var(--text); border-color: var(--text-3); }
+  .icon-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  .detail-body {
+    padding: 16px 18px 22px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+
+  .usage {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0 0 14px;
+  }
+
+  .desc { color: var(--text-2); margin: 0 0 18px; }
+
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .params {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 12.5px;
+  }
+
+  .params tr { border-bottom: 1px solid var(--border); }
+  .params tr:last-child { border-bottom: 0; }
+
+  .params td { padding: 8px 0; vertical-align: top; }
+
+  .params td.flag {
+    font-family: var(--mono);
+    color: var(--accent-text);
+    padding-right: 12px;
+    white-space: pre-wrap;
+    width: 46%;
+    word-break: break-word;
+  }
+
+  .params td.flag .alias { color: var(--text-3); }
+
+  .params td.desc-cell { color: var(--text-2); }
+
+  .examples { display: flex; flex-direction: column; gap: 10px; }
+
+  .example {
+    position: relative;
+    background: var(--code-bg);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .example pre {
+    margin: 0;
+    padding: 12px 44px 12px 13px;
+    color: var(--code-text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .example pre .p { color: #6b7a90; user-select: none; }
+
+  .copy-btn {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 26px;
+    height: 26px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .07);
+    color: #c8d4e4;
+    border-radius: 6px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity .12s, background .12s;
+  }
+
+  .example:hover .copy-btn,
+  .copy-btn:focus-visible { opacity: 1; }
+
+  .copy-btn:hover { background: rgba(255, 255, 255, .16); }
+  .copy-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .copy-btn svg { width: 14px; height: 14px; }
+
+  .note {
+    margin-top: 18px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    border: 1px solid transparent;
+  }
+
+  .note.tip { background: var(--ok-soft); color: var(--ok); }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note.danger { background: var(--danger-soft); color: var(--danger); }
+  .note b { font-weight: 650; }
+
+  .detail-empty {
+    padding: 48px 22px;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+
+  .detail-empty strong {
+    display: block;
+    color: var(--text-2);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .detail-empty kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+
+  .backdrop { display: none; }
+
+  /* ---------- mobile ---------- */
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+
+    /* 窄屏改由整页纵向滚动：取消表格容器的高度上限与滚动容器身份，
+       让吸顶表头相对视口生效，也避免大表格里再套一层滚动 */
+    .table-card { overflow: visible; }
+    .table-scroll {
+      max-height: none;
+      overflow: visible;
+    }
+
+    aside.detail {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(460px, 100vw);
+      height: auto;
+      max-height: none;
+      min-height: 0;
+      border-radius: 0;
+      border-top: 0;
+      border-bottom: 0;
+      border-right: 0;
+      z-index: 60;
+      transform: translateX(102%);
+      transition: transform .22s ease;
+    }
+
+    aside.detail.open { transform: translateX(0); }
+
+    .backdrop.open {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 18, .45);
+      z-index: 55;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 18px 14px 48px; }
+    .title-block h1 { font-size: 20px; }
+    .count { margin-left: 0; width: 100%; }
+    td.col-opts { display: none; }
+    table.cmds thead th.col-opts-th { display: none; }
+    .search { flex-basis: 100%; }
+    .chips { flex: 1 1 100%; }
+    .params td.flag { width: 50%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1>Docker 命令速查</h1>
+      <p>基于本机 <code>Docker 29.10.1</code> / <code>Docker Compose v5.8.1</code> 的 <code>--help</code> 输出整理 · 点击任意行查看参数与示例</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search" id="searchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="search" type="search" placeholder="搜索命令、说明或参数，如 run / 挂载 / --publish" autocomplete="off" spellcheck="false" aria-label="搜索 Docker 命令">
+      <span class="kbd" id="kbdHint">/</span>
+      <button class="clear-btn" id="clearBtn" type="button" aria-label="清空搜索">×</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="按分类筛选"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+
+  <div class="layout">
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="cmds" id="table">
+          <thead>
+            <tr>
+              <th style="width: 30%">命令</th>
+              <th style="width: 44%">说明</th>
+              <th class="col-opts-th" style="width: 26%">常用选项</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <strong>没有匹配的命令</strong>
+        换个关键词，或点「全部」清除分类筛选。
+      </div>
+    </div>
+
+    <aside class="detail" id="detail" aria-label="命令详情">
+      <div class="detail-empty" id="detailEmpty">
+        <strong>选择左侧任意命令</strong>
+        查看完整用法、参数说明与常用示例。<br>
+        按 <kbd>/</kbd> 可直接搜索。
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------
+   * 数据：字段说明
+   *   n  命令          u  usage           d  一句话说明
+   *   c   分类        p  参数 [[flag, 说明], ...]
+   *   e   示例数组    w  风险/注意提示 {type: 'danger'|'warn'|'tip', text}
+   *   risk 是否高风险（表格里显示角标）
+   * ------------------------------------------------------------------ */
+
+  const CATS = ["全部", "容器", "镜像", "网络", "数据卷", "系统", "Compose"];
+
+  const COMMANDS = [
+    /* ==================== 容器 ==================== */
+    {
+      n: "docker run", c: "容器", risk: true,
+      u: "docker run [OPTIONS] IMAGE [COMMAND] [ARG...]",
+      d: "从镜像创建并启动一个新容器，是最常用的入口命令。",
+      p: [
+        ["-d, --detach", "后台运行容器并打印容器 ID"],
+        ["-i, --interactive", "保持 STDIN 打开"],
+        ["-t, --tty", "分配伪终端，通常与 -i 连写为 -it"],
+        ["--rm", "容器退出后自动删除容器及其匿名卷"],
+        ["--name <name>", "为容器指定名称"],
+        ["-p, --publish <list>", "端口映射，如 8080:80、127.0.0.1:8080:80"],
+        ["-v, --volume <list>", "绑定挂载，如 /host/path:/ctr/path:ro"],
+        ["--mount <mount>", "声明式挂载，type=bind,source=...,target=..."],
+        ["-e, --env <list>", "设置环境变量"],
+        ["--env-file <list>", "从文件批量读取环境变量"],
+        ["--network <network>", "指定容器网络"],
+        ["--restart <policy>", "重启策略：no | on-failure | always | unless-stopped"],
+        ["-m, --memory <bytes>", "内存上限，如 512m"],
+        ["--cpus <decimal>", "CPU 数量上限，如 1.5"],
+        ["-w, --workdir <dir>", "容器内工作目录"],
+        ["-u, --user <user>", "以指定用户运行，<name|uid>[:<group|gid>]"],
+        ["--entrypoint <cmd>", "覆盖镜像的 ENTRYPOINT"],
+        ["--read-only", "将容器根文件系统挂载为只读"],
+        ["--cap-drop <list>", "移除 Linux capability，如 ALL"],
+        ["--security-opt <list>", "安全选项，如 no-new-privileges:true"],
+        ["--privileged", "赋予容器扩展权限（高风险）"],
+        ["--platform <string>", "指定平台，如 linux/amd64"],
+        ["--pull <policy>", "运行前拉取策略：always | missing | never"],
+        ["--health-cmd <cmd>", "健康检查命令"]
+      ],
+      e: [
+        "docker run -d --name web -p 127.0.0.1:8080:80 nginx:1.27",
+        "docker run --rm -it ubuntu:24.04 bash",
+        "docker run -d --name app -e APP_ENV=prod --env-file ./app.env \\\n  -v /data/app:/app:ro -m 512m --cpus 1.0 my-app:1.0",
+        "docker run --rm --read-only --cap-drop=ALL \\\n  --security-opt=no-new-privileges:true my-app:1.0"
+      ],
+      w: { type: "danger", text: "<b>安全提示：</b>--privileged、挂载 /var/run/docker.sock 等同于交出宿主机控制权；端口默认绑定 0.0.0.0，对外暴露请显式写 127.0.0.1 或由网关代理。密钥用 --env-file 或 secret 注入，不要写在命令行（会进 shell history 与 ps 输出）。" }
+    },
+    {
+      n: "docker create", c: "容器",
+      u: "docker create [OPTIONS] IMAGE [COMMAND] [ARG...]",
+      d: "创建容器但不启动，参数与 docker run 基本一致。",
+      p: [
+        ["--name <name>", "指定容器名称"],
+        ["-p, --publish <list>", "端口映射"],
+        ["-v, --volume <list>", "绑定挂载"],
+        ["-e, --env <list>", "环境变量"],
+        ["--restart <policy>", "重启策略"],
+        ["--entrypoint <cmd>", "覆盖 ENTRYPOINT"]
+      ],
+      e: [
+        "docker create --name web -p 127.0.0.1:8080:80 nginx:1.27",
+        "docker start web"
+      ],
+      w: { type: "tip", text: "适合「先创建后统一启动」的编排场景；日常直接用 docker run 更省事。" }
+    },
+    {
+      n: "docker start", c: "容器",
+      u: "docker start [OPTIONS] CONTAINER [CONTAINER...]",
+      d: "启动一个或多个已停止的容器。",
+      p: [
+        ["-a, --attach", "启动后附加 STDOUT/STDERR 并转发信号"],
+        ["-i, --interactive", "附加容器的 STDIN"],
+        ["--detach-keys <string>", "自定义脱离容器的按键序列"]
+      ],
+      e: [
+        "docker start web",
+        "docker start -ai web"
+      ]
+    },
+    {
+      n: "docker stop", c: "容器",
+      u: "docker stop [OPTIONS] CONTAINER [CONTAINER...]",
+      d: "优雅停止容器（先发 SIGTERM，超时后 SIGKILL）。",
+      p: [
+        ["-t, --timeout <int>", "等待多少秒后强杀，默认 10"],
+        ["-s, --signal <string>", "发送的信号，默认 SIGTERM"]
+      ],
+      e: [
+        "docker stop web",
+        "docker stop -t 30 web api worker"
+      ],
+      w: { type: "tip", text: "批量停止前先 docker ps 确认范围；-t 太短会让应用来不及刷盘。" }
+    },
+    {
+      n: "docker restart", c: "容器",
+      u: "docker restart [OPTIONS] CONTAINER [CONTAINER...]",
+      d: "重启一个或多个容器。",
+      p: [
+        ["-t, --timeout <int>", "关闭阶段的等待秒数"],
+        ["-s, --signal <string>", "停止时发送的信号"]
+      ],
+      e: [
+        "docker restart web",
+        "docker restart -t 20 web api"
+      ]
+    },
+    { n: "docker pause", c: "容器", u: "docker pause CONTAINER [CONTAINER...]", d: "暂停容器内所有进程（cgroup freezer）。", p: [], e: ["docker pause web", "docker unpause web"], w: { type: "tip", text: "暂停期间不释放端口和内存，长时间暂停请优先 stop。" } },
+    { n: "docker unpause", c: "容器", u: "docker unpause CONTAINER [CONTAINER...]", d: "恢复被暂停的容器。", p: [], e: ["docker unpause web"] },
+    {
+      n: "docker kill", c: "容器", risk: true,
+      u: "docker kill [OPTIONS] CONTAINER [CONTAINER...]",
+      d: "向容器发送信号，默认 SIGKILL，立即终止。",
+      p: [["-s, --signal <string>", "要发送的信号，如 SIGHUP、SIGTERM"]],
+      e: ["docker kill web", "docker kill -s SIGHUP web"],
+      w: { type: "danger", text: "<b>强制终止：</b>不会等待应用清理，可能丢数据；优先使用 docker stop。" }
+    },
+    {
+      n: "docker rm", c: "容器", risk: true,
+      u: "docker rm [OPTIONS] CONTAINER [CONTAINER...]",
+      d: "删除一个或多个容器。",
+      p: [
+        ["-f, --force", "强制删除运行中的容器（等价 SIGKILL）"],
+        ["-v, --volumes", "同时删除关联的匿名卷"],
+        ["-l, --link", "删除指定链接"]
+      ],
+      e: ["docker rm web", "docker rm -f old-api", "docker rm -v $(docker ps -aq -f status=exited)"],
+      w: { type: "danger", text: "<b>不可恢复：</b>-v 会连带删除匿名卷数据；批量删除请先用 docker ps -a 核对清单。" }
+    },
+    {
+      n: "docker exec", c: "容器",
+      u: "docker exec [OPTIONS] CONTAINER COMMAND [ARG...]",
+      d: "在运行中的容器内执行命令，常用于进容器排查。",
+      p: [
+        ["-i, --interactive", "保持 STDIN 打开"],
+        ["-t, --tty", "分配伪终端，交互式 shell 用 -it"],
+        ["-d, --detach", "后台执行"],
+        ["-e, --env <list>", "设置环境变量"],
+        ["-u, --user <string>", "以指定用户执行"],
+        ["-w, --workdir <dir>", "指定工作目录"],
+        ["--privileged", "为命令授予扩展权限（高风险）"]
+      ],
+      e: [
+        "docker exec -it web sh",
+        "docker exec -u 10001 web id",
+        "docker exec web env",
+        "docker exec -w /app web ls -al"
+      ],
+      w: { type: "tip", text: "生产排障优先用 exec 看日志/状态；--privileged 只应出现在受控调试场景。" }
+    },
+    {
+      n: "docker attach", c: "容器",
+      u: "docker attach [OPTIONS] CONTAINER",
+      d: "把本地 STDIN/STDOUT/STDERR 附加到运行中的容器。",
+      p: [
+        ["--no-stdin", "不附加 STDIN"],
+        ["--sig-proxy", "是否转发收到的信号，默认 true"],
+        ["--detach-keys <string>", "脱离容器的按键序列，默认 ctrl-p ctrl-q"]
+      ],
+      e: ["docker attach web", "docker attach --no-stdin web"],
+      w: { type: "warn", text: "直接 attach 到 PID 1 时，Ctrl-C 可能把容器一起停掉；交互调试更推荐 docker exec -it。" }
+    },
+    {
+      n: "docker ps", c: "容器",
+      u: "docker ps [OPTIONS]",
+      d: "列出容器，默认只显示运行中的。",
+      p: [
+        ["-a, --all", "显示所有容器，含已停止"],
+        ["-q, --quiet", "只输出容器 ID"],
+        ["-n, --last <int>", "显示最近创建的 N 个容器"],
+        ["-l, --latest", "显示最近创建的那个容器"],
+        ["-s, --size", "显示容器可写层大小"],
+        ["-f, --filter <filter>", "过滤条件，如 status=exited、name=web、label=env=prod"],
+        ["--format <string>", "Go 模板或 table/json 输出格式"],
+        ["--no-trunc", "不截断输出"]
+      ],
+      e: [
+        "docker ps",
+        "docker ps -a --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'",
+        "docker ps -q -f status=exited",
+        "docker ps --format json | jq -r '.[].Names'"
+      ]
+    },
+    {
+      n: "docker logs", c: "容器",
+      u: "docker logs [OPTIONS] CONTAINER",
+      d: "拉取容器的日志输出（stdout/stderr）。",
+      p: [
+        ["-f, --follow", "持续跟踪输出"],
+        ["-n, --tail <string>", "只显示末尾 N 行，默认 all"],
+        ["--since <string>", "起始时间，如 42m、2013-01-02T13:23:37Z"],
+        ["--until <string>", "截止时间"],
+        ["-t, --timestamps", "显示时间戳"],
+        ["--details", "显示额外的日志详情"]
+      ],
+      e: [
+        "docker logs -f --tail 100 web",
+        "docker logs --since 30m web",
+        "docker logs -t web 2>&1 | grep -i error"
+      ],
+      w: { type: "tip", text: "日志量大的服务建议配对日志轮转（--log-opt max-size / max-file），否则会写满磁盘。" }
+    },
+    {
+      n: "docker inspect", c: "容器",
+      u: "docker inspect [OPTIONS] NAME|ID [NAME|ID...]",
+      d: "查看容器、镜像、网络、卷等对象的底层 JSON 详情。",
+      p: [
+        ["-f, --format <string>", "Go 模板提取字段"],
+        ["-s, --size", "对容器显示文件大小"],
+        ["--type <string>", "限定对象类型：container/image/network/volume"]
+      ],
+      e: [
+        "docker inspect web",
+        "docker inspect -f '{{.State.Status}} {{.State.ExitCode}}' web",
+        "docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' web",
+        "docker inspect --type image nginx:1.27"
+      ]
+    },
+    {
+      n: "docker cp", c: "容器",
+      u: "docker cp [OPTIONS] CONTAINER:SRC_PATH DEST_PATH\ndocker cp [OPTIONS] SRC_PATH|- CONTAINER:DEST_PATH",
+      d: "在容器与宿主机之间复制文件或目录。",
+      p: [
+        ["-a, --archive", "归档模式，保留 uid/gid 信息"],
+        ["-L, --follow-link", "跟随 SRC_PATH 中的符号链接"],
+        ["-q, --quiet", "不显示进度"]
+      ],
+      e: [
+        "docker cp web:/var/log/app.log ./app.log",
+        "docker cp ./config.yaml web:/app/config.yaml",
+        "docker cp web:/data - > data.tar"
+      ],
+      w: { type: "tip", text: "源路径为 - 或目标为 - 时走 tar 流，可管道传输；大目录会占用临时磁盘。" }
+    },
+    { n: "docker diff", c: "容器", u: "docker diff CONTAINER", d: "列出容器文件系统相对镜像的变更（A 新增 / C 修改 / D 删除）。", p: [], e: ["docker diff web"] },
+    { n: "docker top", c: "容器", u: "docker top CONTAINER [ps OPTIONS]", d: "查看容器内运行的进程，参数透传给 ps。", p: [], e: ["docker top web", "docker top web aux"] },
+    {
+      n: "docker stats", c: "容器",
+      u: "docker stats [OPTIONS] [CONTAINER...]",
+      d: "实时显示容器 CPU、内存、网络、磁盘 IO。",
+      p: [
+        ["-a, --all", "包含已停止的容器"],
+        ["--no-stream", "只取一次快照后退出"],
+        ["--no-trunc", "不截断"],
+        ["--format <string>", "自定义输出格式"]
+      ],
+      e: ["docker stats", "docker stats --no-stream web", "docker stats --format 'table {{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}'"]
+    },
+    { n: "docker port", c: "容器", u: "docker port CONTAINER [PRIVATE_PORT[/PROTO]]", d: "查看容器的端口映射。", p: [], e: ["docker port web", "docker port web 80/tcp"] },
+    { n: "docker rename", c: "容器", u: "docker rename CONTAINER NEW_NAME", d: "重命名容器。", p: [], e: ["docker rename web web-old"] },
+    {
+      n: "docker update", c: "容器",
+      u: "docker update [OPTIONS] CONTAINER [CONTAINER...]",
+      d: "在线调整运行中容器的资源限制与重启策略。",
+      p: [
+        ["--cpus <decimal>", "CPU 数量上限"],
+        ["-m, --memory <bytes>", "内存上限"],
+        ["--memory-swap <bytes>", "内存 + swap 上限，-1 为不限"],
+        ["--pids-limit <int>", "进程数上限，-1 为不限"],
+        ["-c, --cpu-shares <int>", "CPU 相对权重"],
+        ["--restart <string>", "重启策略"]
+      ],
+      e: ["docker update --cpus 2 -m 1g web", "docker update --restart unless-stopped web"],
+      w: { type: "warn", text: "--memory 不可低于当前用量；缩容前先确认容器实际内存占用。" }
+    },
+    { n: "docker wait", c: "容器", u: "docker wait CONTAINER [CONTAINER...]", d: "阻塞直到容器退出，并打印其退出码。", p: [], e: ["docker wait job-worker"] },
+    {
+      n: "docker commit", c: "容器",
+      u: "docker commit [OPTIONS] CONTAINER [REPOSITORY[:TAG]]",
+      d: "把容器的改动提交为新镜像（应急手段，优先用 Dockerfile）。",
+      p: [
+        ["-a, --author <string>", "作者信息"],
+        ["-m, --message <string>", "提交说明"],
+        ["-c, --change <list>", "附加 Dockerfile 指令，如 CMD"],
+        ["--no-pause", "提交时不暂停容器"]
+      ],
+      e: ["docker commit -m 'add cert' -a 'ops' web my-app:hotfix-1"],
+      w: { type: "warn", text: "commit 产物不可复现、体积大且难审计，长期方案应落到 Dockerfile / 构建流水线。" }
+    },
+    {
+      n: "docker export", c: "容器",
+      u: "docker export [OPTIONS] CONTAINER",
+      d: "把容器文件系统导出为 tar 包（不含镜像元数据）。",
+      p: [["-o, --output <string>", "写入文件，默认输出到 stdout"]],
+      e: ["docker export -o web-rootfs.tar web"]
+    },
+    {
+      n: "docker events", c: "容器",
+      u: "docker events [OPTIONS]",
+      d: "实时订阅 dockerd 事件流。",
+      p: [
+        ["-f, --filter <filter>", "过滤，如 type=container、event=die、container=web"],
+        ["--since <string>", "起始时间"],
+        ["--until <string>", "截止时间"],
+        ["--format <string>", "模板或 json 输出"]
+      ],
+      e: ["docker events --filter type=container", "docker events -f event=die -f container=web", "docker events --since 10m --format '{{.Time}} {{.Actor.Attributes.name}} {{.Action}}'"]
+    },
+
+    /* ==================== 镜像 ==================== */
+    {
+      n: "docker build", c: "镜像",
+      u: "docker build [OPTIONS] PATH | URL | -    （实际为 buildx build）",
+      d: "根据 Dockerfile 构建镜像。",
+      p: [
+        ["-t, --tag <string>", "镜像名:标签，可重复指定多个"],
+        ["-f, --file <string>", "指定 Dockerfile 路径，默认 PATH/Dockerfile"],
+        ["--build-arg <string>", "构建期变量"],
+        ["--target <string>", "只构建到指定 stage"],
+        ["--no-cache", "不使用缓存"],
+        ["--pull", "总是拉取基础镜像的最新版本"],
+        ["--platform <string>", "目标平台，如 linux/amd64,linux/arm64"],
+        ["--push", "构建后直接推送到镜像仓库"],
+        ["--load", "把结果加载到本地镜像库"],
+        ["--progress <string>", "构建输出模式，如 plain"],
+        ["--cache-from / --cache-to", "外部缓存导入 / 导出"],
+        ["--secret <string>", "注入构建期密钥，id=src"],
+        ["--ssh <string>", "暴露 SSH agent，供私有依赖拉取"],
+        ["--sbom / --provenance", "生成 SBOM / 溯源证明"],
+        ["-q, --quiet", "静默构建，成功时打印镜像 ID"]
+      ],
+      e: [
+        "docker build -t my-app:1.0 .",
+        "docker build -f docker/Dockerfile.prod --build-arg APP_ENV=prod -t my-app:prod .",
+        "docker build --platform linux/amd64 -t registry.example.com/team/my-app:1.0 .",
+        "docker build --secret id=npmrc,src=$HOME/.npmrc -t my-app:1.0 ."
+      ],
+      w: { type: "warn", text: "不要把密钥写进 ARG/ENV（会固化进镜像层）；用 --secret + BuildKit。CI 中需校验基础镜像来源与 digest。" }
+    },
+    {
+      n: "docker images", c: "镜像",
+      u: "docker images [OPTIONS] [REPOSITORY[:TAG]]",
+      d: "列出本地镜像。",
+      p: [
+        ["-a, --all", "显示所有镜像，含中间层与悬空镜像"],
+        ["-q, --quiet", "只显示镜像 ID"],
+        ["-f, --filter <filter>", "过滤，如 dangling=true、before=nginx:1.27"],
+        ["--digests", "显示 digest"],
+        ["--format <string>", "格式化输出"],
+        ["--tree", "以树形展示多平台镜像（实验特性）"]
+      ],
+      e: ["docker images", "docker images -f dangling=true", "docker images --format 'table {{.Repository}}\\t{{.Tag}}\\t{{.Size}}'"]
+    },
+    {
+      n: "docker pull", c: "镜像",
+      u: "docker pull [OPTIONS] NAME[:TAG|@DIGEST]",
+      d: "从镜像仓库下载镜像。",
+      p: [
+        ["-a, --all-tags", "拉取仓库下所有标签"],
+        ["--platform <string>", "指定平台"],
+        ["-q, --quiet", "精简输出"]
+      ],
+      e: ["docker pull nginx:1.27", "docker pull --platform linux/arm64 nginx:1.27", "docker pull nginx@sha256:<digest>"],
+      w: { type: "tip", text: "生产环境建议按 digest 固定，避免 tag 被覆盖导致不可复现。" }
+    },
+    {
+      n: "docker push", c: "镜像", risk: true,
+      u: "docker push [OPTIONS] NAME[:TAG]",
+      d: "把本地镜像推送到镜像仓库。",
+      p: [
+        ["-a, --all-tags", "推送该仓库的所有标签"],
+        ["--platform <string>", "只推送指定平台的清单"],
+        ["-q, --quiet", "精简输出"]
+      ],
+      e: ["docker push registry.example.com/team/my-app:1.0", "docker push --all-tags registry.example.com/team/my-app"],
+      w: { type: "warn", text: "推送前确认目标仓库与权限；镜像会包含所有层内容，构建时误拷的密钥/配置会一起外发。" }
+    },
+    { n: "docker tag", c: "镜像", u: "docker tag SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]", d: "给镜像追加一个新标签（指向同一镜像 ID）。", p: [], e: ["docker tag my-app:1.0 registry.example.com/team/my-app:1.0"] },
+    {
+      n: "docker rmi", c: "镜像", risk: true,
+      u: "docker rmi [OPTIONS] IMAGE [IMAGE...]",
+      d: "删除一个或多个镜像。",
+      p: [
+        ["-f, --force", "强制删除"],
+        ["--no-prune", "不删除未打标签的父镜像"],
+        ["--platform <strings>", "只删除指定平台变体"]
+      ],
+      e: ["docker rmi my-app:1.0", "docker rmi $(docker images -f dangling=true -q)"],
+      w: { type: "danger", text: "被容器引用的镜像会被拒绝删除；-f 改标签不会删数据，但误删 tag 后需要重新拉取。" }
+    },
+    {
+      n: "docker save", c: "镜像",
+      u: "docker save [OPTIONS] IMAGE [IMAGE...]",
+      d: "把镜像导出为 tar 归档，可在离线环境导入。",
+      p: [
+        ["-o, --output <string>", "写入文件，默认 stdout"],
+        ["--platform <strings>", "只导出指定平台"]
+      ],
+      e: ["docker save -o my-app-1.0.tar my-app:1.0", "docker save my-app:1.0 | gzip > my-app-1.0.tar.gz"]
+    },
+    {
+      n: "docker load", c: "镜像",
+      u: "docker load [OPTIONS]",
+      d: "从 tar 归档或 stdin 导入镜像。",
+      p: [
+        ["-i, --input <string>", "从文件读取，默认 stdin"],
+        ["--platform <strings>", "只导入指定平台"],
+        ["-q, --quiet", "精简输出"]
+      ],
+      e: ["docker load -i my-app-1.0.tar", "gunzip -c my-app-1.0.tar.gz | docker load"],
+      w: { type: "tip", text: "离线导入的 tar 建议校验来源与哈希，不要加载来历不明的镜像包。" }
+    },
+    {
+      n: "docker import", c: "镜像",
+      u: "docker import [OPTIONS] file|URL|- [REPOSITORY[:TAG]]",
+      d: "从 tar 文件系统快照创建镜像（无 Dockerfile 历史）。",
+      p: [
+        ["-c, --change <list>", "附加 Dockerfile 指令"],
+        ["-m, --message <string>", "提交说明"],
+        ["--platform <string>", "指定平台"]
+      ],
+      e: ["docker import web-rootfs.tar my-app:snapshot"]
+    },
+    {
+      n: "docker history", c: "镜像",
+      u: "docker history [OPTIONS] IMAGE",
+      d: "查看镜像的构建历史与各层大小。",
+      p: [
+        ["--format <string>", "自定义输出格式"],
+        ["-H, --human", "人类可读的体积与时间，默认开启"],
+        ["--no-trunc", "不截断命令"],
+        ["-q, --quiet", "只显示层 ID"],
+        ["--platform <string>", "指定平台"]
+      ],
+      e: ["docker history my-app:1.0", "docker history --no-trunc my-app:1.0", "docker history --format '{{.CreatedBy}}\\t{{.Size}}' my-app:1.0"]
+    },
+    {
+      n: "docker search", c: "镜像",
+      u: "docker search [OPTIONS] TERM",
+      d: "在 Docker Hub 搜索镜像。",
+      p: [
+        ["-f, --filter <filter>", "过滤，如 is-official=true、stars=100"],
+        ["--limit <int>", "结果数量上限"],
+        ["--no-trunc", "不截断描述"],
+        ["--format <string>", "模板输出"]
+      ],
+      e: ["docker search nginx", "docker search --filter is-official=true --limit 5 postgres"]
+    },
+    {
+      n: "docker login", c: "镜像",
+      u: "docker login [OPTIONS] [SERVER]",
+      d: "登录镜像仓库，凭据默认存于 ~/.docker/config.json。",
+      p: [
+        ["-u, --username <string>", "用户名"],
+        ["--password-stdin", "从 stdin 读取密码/令牌（推荐）"],
+        ["-p, --password <string>", "直接传密码（不推荐，会留在 shell history）"]
+      ],
+      e: ["echo \"$REGISTRY_TOKEN\" | docker login -u myuser --password-stdin registry.example.com"],
+      w: { type: "danger", text: "<b>不要用 -p：</b>密码会出现在 shell history 与进程列表。始终用 --password-stdin 从环境变量或密钥服务读取。" }
+    },
+    { n: "docker logout", c: "镜像", u: "docker logout [SERVER]", d: "退出镜像仓库并清理本地凭据。", p: [], e: ["docker logout registry.example.com"], w: { type: "tip", text: "共享机器用完即登出；CI 中的凭据应在流水线结束时失效。" } },
+    {
+      n: "docker image prune", c: "镜像", risk: true,
+      u: "docker image prune [OPTIONS]",
+      d: "清理未使用的镜像。",
+      p: [
+        ["-a, --all", "删除所有未被容器使用的镜像（不限悬空镜像）"],
+        ["-f, --force", "不提示确认"],
+        ["--filter <filter>", "如 until=24h、label=keep=false"]
+      ],
+      e: ["docker image prune", "docker image prune -a --filter until=168h -f"],
+      w: { type: "danger", text: "<b>不可恢复：</b>-a 会删除所有未被运行中容器引用的镜像，后续需重新拉取或重建。先跑一遍不带 -f 的版本确认列表。" }
+    },
+    {
+      n: "docker builder prune", c: "镜像", risk: true,
+      u: "docker builder prune [OPTIONS]    （buildx）",
+      d: "清理构建缓存。",
+      p: [
+        ["-a, --all", "包含内部/前端镜像缓存"],
+        ["-f, --force", "不提示确认"],
+        ["--filter <filter>", "过滤条件"],
+        ["--max-used-space <bytes>", "保留缓存的最大磁盘占用"],
+        ["--min-free-space <bytes>", "清理后目标剩余空间"]
+      ],
+      e: ["docker builder prune", "docker builder prune -a -f --max-used-space 5g"],
+      w: { type: "warn", text: "清空缓存会让下一次构建全量重跑，选择在低峰期执行。" }
+    },
+
+    /* ==================== 网络 ==================== */
+    {
+      n: "docker network ls", c: "网络",
+      u: "docker network ls [OPTIONS]",
+      d: "列出网络。",
+      p: [
+        ["-f, --filter <filter>", "过滤，如 driver=bridge"],
+        ["-q, --quiet", "只显示网络 ID"],
+        ["--format <string>", "格式化输出"],
+        ["--no-trunc", "不截断"]
+      ],
+      e: ["docker network ls", "docker network ls -f driver=bridge"]
+    },
+    {
+      n: "docker network create", c: "网络",
+      u: "docker network create [OPTIONS] NETWORK",
+      d: "创建自定义网络，同网络内可用容器名互访。",
+      p: [
+        ["-d, --driver <string>", "驱动，默认 bridge"],
+        ["--subnet <strings>", "CIDR 子网，如 172.20.0.0/16"],
+        ["--gateway <ip>", "网关地址"],
+        ["--ip-range <ipNet>", "分配容器的地址段"],
+        ["--internal", "禁止外部访问，仅容器间通信"],
+        ["--attachable", "允许普通容器手动接入（swarm 场景）"],
+        ["--ipv6", "启用 IPv6"],
+        ["--label <list>", "网络元数据"],
+        ["-o, --opt <map>", "驱动参数"]
+      ],
+      e: ["docker network create app-net", "docker network create --internal --subnet 172.20.0.0/24 backend-net", "docker run -d --network app-net --name api my-app:1.0"],
+      w: { type: "tip", text: "--internal 是不让服务直连外网的最省事做法；对外只暴露网关入口。" }
+    },
+    {
+      n: "docker network inspect", c: "网络",
+      u: "docker network inspect [OPTIONS] NETWORK [NETWORK...]",
+      d: "查看网络的详细配置与接入容器。",
+      p: [
+        ["-f, --format <string>", "模板提取字段"],
+        ["-v, --verbose", "输出诊断详情"]
+      ],
+      e: ["docker network inspect app-net", "docker network inspect -f '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{\"\\n\"}}{{end}}' app-net"]
+    },
+    {
+      n: "docker network connect", c: "网络",
+      u: "docker network connect [OPTIONS] NETWORK CONTAINER",
+      d: "把已存在的容器接入某个网络。",
+      p: [
+        ["--alias <strings>", "网络内别名"],
+        ["--ip <ip>", "指定 IPv4 地址"],
+        ["--ip6 <ip>", "指定 IPv6 地址"],
+        ["--link <list>", "链接到其他容器"],
+        ["--driver-opt <strings>", "驱动参数"],
+        ["--gw-priority <int>", "默认网关优先级"]
+      ],
+      e: ["docker network connect app-net web", "docker network connect --alias db --ip 172.20.0.10 app-net pg"]
+    },
+    {
+      n: "docker network disconnect", c: "网络",
+      u: "docker network disconnect [OPTIONS] NETWORK CONTAINER",
+      d: "把容器从某个网络断开。",
+      p: [["-f, --force", "强制断开"]],
+      e: ["docker network disconnect app-net web"]
+    },
+    {
+      n: "docker network rm", c: "网络", risk: true,
+      u: "docker network rm NETWORK [NETWORK...]",
+      d: "删除一个或多个网络。",
+      p: [["-f, --force", "网络不存在时不报错"]],
+      e: ["docker network rm app-net"],
+      w: { type: "warn", text: "仍有容器接入时会失败；先断开或删除相关容器。" }
+    },
+    {
+      n: "docker network prune", c: "网络", risk: true,
+      u: "docker network prune [OPTIONS]",
+      d: "删除所有未被使用的网络。",
+      p: [
+        ["-f, --force", "不提示确认"],
+        ["--filter <filter>", "如 until=24h"]
+      ],
+      e: ["docker network prune", "docker network prune -f --filter until=168h"],
+      w: { type: "danger", text: "<b>批量删除：</b>会移除当前无容器接入的自定义网络，依赖这些网络的编排会启动失败。" }
+    },
+
+    /* ==================== 数据卷 ==================== */
+    {
+      n: "docker volume ls", c: "数据卷",
+      u: "docker volume ls [OPTIONS]",
+      d: "列出数据卷。",
+      p: [
+        ["-f, --filter <filter>", "过滤，如 dangling=true、label=env=prod"],
+        ["-q, --quiet", "只显示卷名"],
+        ["--format <string>", "格式化输出"]
+      ],
+      e: ["docker volume ls", "docker volume ls -f dangling=true", "docker volume ls -q"]
+    },
+    {
+      n: "docker volume create", c: "数据卷",
+      u: "docker volume create [OPTIONS] [VOLUME]",
+      d: "创建一个数据卷。",
+      p: [
+        ["-d, --driver <string>", "卷驱动，默认 local"],
+        ["--label <list>", "元数据标签"],
+        ["-o, --opt <map>", "驱动参数，如 type=nfs"]
+      ],
+      e: ["docker volume create app-data", "docker volume create --label env=prod db-data"]
+    },
+    {
+      n: "docker volume inspect", c: "数据卷",
+      u: "docker volume inspect [OPTIONS] VOLUME [VOLUME...]",
+      d: "查看数据卷详情，含宿主机挂载点。",
+      p: [["-f, --format <string>", "模板提取字段"]],
+      e: ["docker volume inspect app-data", "docker volume inspect -f '{{.Mountpoint}}' app-data"]
+    },
+    {
+      n: "docker volume rm", c: "数据卷", risk: true,
+      u: "docker volume rm [OPTIONS] VOLUME [VOLUME...]",
+      d: "删除数据卷，卷被容器占用时不能删除。",
+      p: [["-f, --force", "强制执行"]],
+      e: ["docker volume rm app-data"],
+      w: { type: "danger", text: "<b>数据永久丢失：</b>删除前先备份，或 docker volume inspect 确认卷内数据是否仍需保留。" }
+    },
+    {
+      n: "docker volume prune", c: "数据卷", risk: true,
+      u: "docker volume prune [OPTIONS]",
+      d: "删除未使用的本地卷。",
+      p: [
+        ["-a, --all", "删除所有未使用卷（含具名卷），不止匿名卷"],
+        ["-f, --force", "不提示确认"],
+        ["--filter <filter>", "如 label=keep=false"]
+      ],
+      e: ["docker volume prune", "docker volume prune -a --filter label=keep=false"],
+      w: { type: "danger", text: "<b>高危：</b>-a 会连具名数据卷一起删。默认行为只清理匿名卷，慎加 -a。" }
+    },
+
+    /* ==================== 系统 ==================== */
+    {
+      n: "docker system df", c: "系统",
+      u: "docker system df [OPTIONS]",
+      d: "查看镜像、容器、卷、构建缓存占用的磁盘空间。",
+      p: [
+        ["-v, --verbose", "显示每项的明细"],
+        ["--format <string>", "格式化输出"]
+      ],
+      e: ["docker system df", "docker system df -v"]
+    },
+    {
+      n: "docker system prune", c: "系统", risk: true,
+      u: "docker system prune [OPTIONS]",
+      d: "清理停止的容器、未使用的网络、悬空镜像和构建缓存。",
+      p: [
+        ["-a, --all", "同时删除所有未被使用的镜像"],
+        ["--volumes", "同时删除匿名卷"],
+        ["-f, --force", "不提示确认"],
+        ["--filter <filter>", "如 until=24h、label!=keep"]
+      ],
+      e: ["docker system prune", "docker system prune -a --volumes", "docker system prune --filter until=168h -f"],
+      w: { type: "danger", text: "<b>影响面最大：</b>-a --volumes 会删除未使用镜像与匿名卷，未挂载持久化的数据将不可恢复。执行前先 docker system df -v 核对。" }
+    },
+    {
+      n: "docker system info", c: "系统",
+      u: "docker system info [OPTIONS]",
+      d: "显示 Docker 引擎的全局信息（存储驱动、资源、插件等）。",
+      p: [["-f, --format <string>", "模板提取字段"]],
+      e: ["docker system info", "docker system info -f '{{.ServerVersion}} {{.Driver}} {{.NCPU}}cpu/{{.MemTotal}}B'"]
+    },
+    {
+      n: "docker container prune", c: "系统", risk: true,
+      u: "docker container prune [OPTIONS]",
+      d: "删除所有已停止的容器。",
+      p: [
+        ["-f, --force", "不提示确认"],
+        ["--filter <filter>", "如 until=24h、label!=keep"]
+      ],
+      e: ["docker container prune", "docker container prune --filter until=72h"],
+      w: { type: "danger", text: "已停止但还需排查现场（日志、可写层）的容器会一起消失；先 docker ps -a 确认。" }
+    },
+
+    /* ==================== Compose ==================== */
+    {
+      n: "docker compose up", c: "Compose",
+      u: "docker compose up [OPTIONS] [SERVICE...]",
+      d: "创建并启动 Compose 项目中的服务。",
+      p: [
+        ["-d, --detach", "后台运行"],
+        ["--build", "启动前先构建镜像"],
+        ["--force-recreate", "即使配置未变也重建容器"],
+        ["--no-deps", "不启动依赖服务"],
+        ["--remove-orphans", "删除不在 compose 文件中的残留容器"],
+        ["--pull <policy>", "拉取策略 always | missing | never"],
+        ["--scale <svc=num>", "覆盖服务副本数"],
+        ["--wait", "等待服务 healthy 后再返回"],
+        ["-w, --watch", "监听文件变更自动重建"],
+        ["-t, --timeout <int>", "关闭时的超时秒数"],
+        ["--abort-on-container-exit", "任一容器退出即停止全部"],
+        ["--exit-code-from <svc>", "以指定服务的退出码返回（隐含 abort-on-container-exit）"]
+      ],
+      e: [
+        "docker compose up -d",
+        "docker compose up -d --build --remove-orphans",
+        "docker compose up --wait --wait-timeout 120",
+        "docker compose up --exit-code-from app"
+      ],
+      w: { type: "tip", text: "CI 里建议加 --wait，避免容器刚启动就执行下一步；生产前先 docker compose config 校验解析结果。" }
+    },
+    {
+      n: "docker compose down", c: "Compose", risk: true,
+      u: "docker compose down [OPTIONS] [SERVICES]",
+      d: "停止并删除项目的容器与网络。",
+      p: [
+        ["-v, --volumes", "同时删除 compose 文件中声明的具名卷"],
+        ["--rmi <string>", "删除镜像：local（无自定义 tag）| all"],
+        ["--remove-orphans", "删除不属于该项目的容器"],
+        ["-t, --timeout <int>", "关闭超时秒数"]
+      ],
+      e: ["docker compose down", "docker compose down --remove-orphans", "docker compose down -v --rmi local"],
+      w: { type: "danger", text: "<b>-v 会删除具名数据卷</b>（数据库数据等），确认已备份再执行。" }
+    },
+    {
+      n: "docker compose ps", c: "Compose",
+      u: "docker compose ps [OPTIONS] [SERVICE...]",
+      d: "列出 Compose 项目中的容器。",
+      p: [
+        ["-a, --all", "包含已停止的容器"],
+        ["-q, --quiet", "只显示 ID"],
+        ["--services", "只列出服务名"],
+        ["--status <strings>", "按状态过滤：running|exited|paused|..."],
+        ["--format <string>", "table/json/模板"],
+        ["--no-trunc", "不截断"]
+      ],
+      e: ["docker compose ps", "docker compose ps -a", "docker compose ps --status exited", "docker compose ps --services"]
+    },
+    {
+      n: "docker compose logs", c: "Compose",
+      u: "docker compose logs [OPTIONS] [SERVICE...]",
+      d: "查看项目内各容器的日志。",
+      p: [
+        ["-f, --follow", "持续跟踪"],
+        ["-n, --tail <string>", "每个容器末尾 N 行，默认 all"],
+        ["--since <string>", "起始时间"],
+        ["--until <string>", "截止时间"],
+        ["-t, --timestamps", "显示时间戳"],
+        ["--no-log-prefix", "不打印服务名前缀"],
+        ["--index <int>", "多副本时指定第几个实例"]
+      ],
+      e: ["docker compose logs -f --tail 200", "docker compose logs --since 1h api", "docker compose logs -t web | grep -i error"]
+    },
+    {
+      n: "docker compose exec", c: "Compose",
+      u: "docker compose exec [OPTIONS] SERVICE COMMAND [ARGS...]",
+      d: "在运行中的服务容器内执行命令。",
+      p: [
+        ["-T, --no-tty", "禁用伪终端（脚本/管道场景必须）"],
+        ["-d, --detach", "后台执行"],
+        ["-e, --env <string>", "设置环境变量"],
+        ["-u, --user <string>", "指定用户"],
+        ["-w, --workdir <string>", "工作目录"],
+        ["--index <int>", "多副本时指定实例"],
+        ["--privileged", "授予扩展权限"]
+      ],
+      e: ["docker compose exec web sh", "docker compose exec -T db pg_dump -U app appdb > backup.sql", "docker compose exec -u app api env"]
+    },
+    {
+      n: "docker compose run", c: "Compose",
+      u: "docker compose run [OPTIONS] SERVICE [COMMAND] [ARGS...]",
+      d: "为某个服务启动一次性容器执行命令（如迁移脚本）。",
+      p: [
+        ["--rm", "退出后删除容器"],
+        ["--no-deps", "不启动依赖服务"],
+        ["-e, --env <string>", "环境变量"],
+        ["-v, --volume <string>", "挂载卷"],
+        ["--entrypoint <string>", "覆盖 entrypoint"],
+        ["-p, --publish <string>", "发布端口"],
+        ["-T, --no-tty", "禁用伪终端"],
+        ["--service-ports", "按 compose 文件映射服务端口"],
+        ["--build", "运行前构建"],
+        ["-d, --detach", "后台运行"]
+      ],
+      e: ["docker compose run --rm api python manage.py migrate", "docker compose run --rm --no-deps -e DEBUG=1 api sh", "docker compose run --rm -p 127.0.0.1:9229:9229 api node --inspect=0.0.0.0:9229"]
+    },
+    {
+      n: "docker compose build", c: "Compose",
+      u: "docker compose build [OPTIONS] [SERVICE...]",
+      d: "构建或重建服务镜像。",
+      p: [
+        ["--no-cache", "不使用缓存"],
+        ["--build-arg <string>", "构建期变量"],
+        ["--pull", "拉取更新后的基础镜像"],
+        ["--push", "构建后推送镜像"],
+        ["--check", "检查构建配置"],
+        ["--sbom <string>", "生成 SBOM 证明"],
+        ["--provenance <string>", "生成溯源证明"],
+        ["--with-dependencies", "同时构建依赖服务"],
+        ["-q, --quiet", "精简输出"]
+      ],
+      e: ["docker compose build", "docker compose build --no-cache --pull api", "docker compose build --with-dependencies"]
+    },
+    {
+      n: "docker compose config", c: "Compose",
+      u: "docker compose config [OPTIONS] [SERVICE...]",
+      d: "解析、合并并校验 compose 文件（不改动运行环境）。",
+      p: [
+        ["-q, --quiet", "只校验，不输出"],
+        ["--services", "列出服务名"],
+        ["--volumes", "列出卷名"],
+        ["--images", "列出镜像名"],
+        ["--format <string>", "yaml | json"],
+        ["--no-interpolate", "不做变量插值"],
+        ["--resolve-image-digests", "把 tag 固定为 digest"],
+        ["--environment", "打印插值用的环境变量"]
+      ],
+      e: ["docker compose config", "docker compose config -q", "docker compose config --format json | jq '.services | keys'"],
+      w: { type: "tip", text: "上线前必跑：能看到变量插值、文件合并后的最终配置，提前发现空值和覆盖错误。" }
+    },
+    {
+      n: "docker compose restart", c: "Compose",
+      u: "docker compose restart [OPTIONS] [SERVICE...]",
+      d: "重启服务容器（不重建）。",
+      p: [
+        ["-t, --timeout <int>", "关闭超时秒数"],
+        ["--no-deps", "不重启依赖服务"]
+      ],
+      e: ["docker compose restart", "docker compose restart api", "docker compose restart -t 30"]
+    },
+    {
+      n: "docker compose pull", c: "Compose",
+      u: "docker compose pull [OPTIONS] [SERVICE...]",
+      d: "拉取服务使用的镜像。",
+      p: [
+        ["--policy <string>", "missing | always"],
+        ["--ignore-pull-failures", "忽略拉取失败继续"],
+        ["--ignore-buildable", "跳过可构建的服务"],
+        ["--include-deps", "同时拉取依赖服务"],
+        ["-q, --quiet", "精简输出"]
+      ],
+      e: ["docker compose pull", "docker compose pull --policy always api"]
+    },
+    {
+      n: "docker compose ls", c: "Compose",
+      u: "docker compose ls [OPTIONS]",
+      d: "列出运行中的 Compose 项目。",
+      p: [
+        ["-a, --all", "包含已停止的项目"],
+        ["-q, --quiet", "只显示项目名"],
+        ["--format <string>", "table | json"],
+        ["--filter <filter>", "过滤条件"]
+      ],
+      e: ["docker compose ls", "docker compose ls -a --format json"]
+    },
+    {
+      n: "docker compose stop", c: "Compose",
+      u: "docker compose stop [OPTIONS] [SERVICE...]",
+      d: "停止服务容器（不删除）。",
+      p: [["-t, --timeout <int>", "关闭超时秒数"]],
+      e: ["docker compose stop", "docker compose stop -t 30 api"]
+    },
+    {
+      n: "docker compose start", c: "Compose",
+      u: "docker compose start [SERVICE...]",
+      d: "启动已存在的服务容器。",
+      p: [
+        ["--wait", "等待服务 running/healthy（隐含后台模式）"],
+        ["--wait-timeout <int>", "等待超时秒数"]
+      ],
+      e: ["docker compose start", "docker compose start --wait --wait-timeout 60"]
+    }
+  ];
+
+  /* ------------------------------------------------------------------ */
+  const $ = (sel) => document.querySelector(sel);
+  const tbody = $("#tbody");
+  const table = $("#table");
+  const emptyState = $("#empty");
+  const detail = $("#detail");
+  const backdrop = $("#backdrop");
+  const searchInput = $("#search");
+  const searchBox = $("#searchBox");
+  const countEl = $("#count");
+  const chipsEl = $("#chips");
+  const clearBtn = $("#clearBtn");
+  const kbdHint = $("#kbdHint");
+
+  let activeCat = "全部";
+  let keyword = "";
+  let selectedIndex = -1;
+  let visible = COMMANDS.slice();
+
+  const toolbar = document.querySelector(".toolbar");
+
+  /* 工具条高度实测后写回 CSS 变量，供吸顶表头/详情栏对齐 */
+  function syncLayoutMetrics() {
+    const h = Math.round(toolbar.getBoundingClientRect().height + 1);
+    document.documentElement.style.setProperty("--toolbar-h", h + "px");
+  }
+
+  const esc = (s) => String(s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+  const shortName = (n) => n.replace(/^docker\s+/, "");
+
+  function highlight(text) {
+    if (!keyword) return esc(text);
+    const idx = text.toLowerCase().indexOf(keyword.toLowerCase());
+    if (idx < 0) return esc(text);
+    return esc(text.slice(0, idx)) +
+      "<mark>" + esc(text.slice(idx, idx + keyword.length)) + "</mark>" +
+      esc(text.slice(idx + keyword.length));
+  }
+
+  function matches(cmd) {
+    if (activeCat !== "全部" && cmd.c !== activeCat) return false;
+    if (!keyword) return true;
+    const hay = [
+      cmd.n, cmd.u, cmd.d, cmd.c,
+      (cmd.p || []).map(([f, d]) => f + " " + d).join(" "),
+      (cmd.e || []).join(" ")
+    ].join(" ").toLowerCase();
+    return hay.includes(keyword.toLowerCase());
+  }
+
+  function optsSummary(cmd) {
+    return (cmd.p || []).slice(0, 3)
+      .map(([f]) => f.split(",")[0].trim())
+      .join("  ");
+  }
+
+  /* ---------------- 表格渲染 ---------------- */
+  function renderTable() {
+    visible = COMMANDS.filter(matches);
+    emptyState.hidden = visible.length > 0;
+    table.hidden = visible.length === 0;
+
+    tbody.innerHTML = visible.map((cmd, i) => {
+      const idx = COMMANDS.indexOf(cmd);
+      return `<tr tabindex="0" role="button"
+          data-i="${idx}" data-v="${i}"
+          aria-label="查看 ${esc(cmd.n)} 的详细参数"
+          ${idx === selectedIndex ? 'class="active" aria-current="true"' : ""}>
+        <td class="col-cmd">${highlight(cmd.n)}${cmd.risk ? '<span class="badge risk">高风险</span>' : ""}</td>
+        <td class="col-desc">${highlight(cmd.d)}</td>
+        <td class="col-opts">${esc(optsSummary(cmd))}</td>
+      </tr>`;
+    }).join("");
+
+    countEl.textContent = `共 ${COMMANDS.length} 条 · 命中 ${visible.length} 条`;
+  }
+
+  /* ---------------- 详情渲染 ---------------- */
+  function renderDetail(cmd) {
+    if (!cmd) {
+      detail.innerHTML = `<div class="detail-empty">
+        <strong>选择左侧任意命令</strong>
+        查看完整用法、参数说明与常用示例。<br>按 <kbd>/</kbd> 可直接搜索。
+      </div>`;
+      return;
+    }
+
+    const params = (cmd.p && cmd.p.length)
+      ? `<table class="params">${cmd.p.map(([f, d]) => {
+          const parts = f.split(/\s+/);
+          const flags = parts.filter(x => x.startsWith("-"));
+          const rest = parts.filter(x => !x.startsWith("-"));
+          const flagHtml = flags.map(x => esc(x)).join(" ") + (rest.length ? " <span class=\"alias\">" + esc(rest.join(" ")) + "</span>" : "");
+          return `<tr><td class="flag">${flagHtml}</td><td class="desc-cell">${esc(d)}</td></tr>`;
+        }).join("")}</table>`
+      : `<p class="desc" style="margin-bottom:20px">该命令没有额外选项。</p>`;
+
+    const examples = (cmd.e || []).map((ex, i) =>
+      `<div class="example">
+        <pre data-ex="${i}"><span class="p">$ </span>${esc(ex)}</pre>
+        <button class="copy-btn" type="button" data-copy="${i}" aria-label="复制示例">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="12" height="12" rx="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+        </button>
+      </div>`
+    ).join("");
+
+    const note = cmd.w
+      ? `<div class="note ${cmd.w.type}">${cmd.w.text}</div>`
+      : "";
+
+    detail.innerHTML = `
+      <div class="detail-head">
+        <div>
+          <h2>${esc(cmd.n)}</h2>
+          <div class="meta">
+            <span class="badge cat">${esc(cmd.c)}</span>
+            ${cmd.risk ? '<span class="badge risk">高风险</span>' : ""}
+          </div>
+        </div>
+        <button class="icon-btn" id="closeDetail" type="button" aria-label="关闭详情">×</button>
+      </div>
+      <div class="detail-body">
+        <pre class="usage">${esc(cmd.u)}</pre>
+        <p class="desc">${esc(cmd.d)}</p>
+        <div class="section-title">参数说明</div>
+        ${params}
+        <div class="section-title">使用示例</div>
+        <div class="examples">${examples}</div>
+        ${note}
+      </div>`;
+
+    detail.dataset.examples = JSON.stringify(cmd.e || []);
+
+    $("#closeDetail").addEventListener("click", closeDetail);
+
+    detail.querySelectorAll(".copy-btn").forEach(btn => {
+      btn.addEventListener("click", () => copyExample(btn));
+    });
+  }
+
+  function copyExample(btn) {
+    const list = JSON.parse(detail.dataset.examples || "[]");
+    const text = list[Number(btn.dataset.copy)] || "";
+    const done = () => {
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"></path></svg>';
+      setTimeout(() => {
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+      }, 1400);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { /* 复制不可用时静默失败 */ }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------------- 选择 / 抽屉 ---------------- */
+  function selectRow(cmd) {
+    selectedIndex = COMMANDS.indexOf(cmd);
+    renderTable();
+    renderDetail(cmd);
+    detail.classList.add("open");
+    backdrop.classList.add("open");
+    if (window.innerWidth <= 1080) {
+      const btn = $("#closeDetail");
+      if (btn) btn.focus({ preventScroll: true });
+    }
+    const active = tbody.querySelector("tr.active");
+    if (active && window.innerWidth > 1080) active.scrollIntoView({ block: "nearest" });
+  }
+
+  function closeDetail() {
+    detail.classList.remove("open");
+    backdrop.classList.remove("open");
+    if (window.innerWidth > 1080) {
+      renderDetail(null);
+      selectedIndex = -1;
+      renderTable();
+    }
+  }
+
+  tbody.addEventListener("click", (e) => {
+    const tr = e.target.closest("tr[data-i]");
+    if (!tr) return;
+    selectRow(COMMANDS[Number(tr.dataset.i)]);
+  });
+
+  tbody.addEventListener("keydown", (e) => {
+    const tr = e.target.closest("tr[data-i]");
+    if (!tr) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectRow(COMMANDS[Number(tr.dataset.i)]);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const next = e.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling;
+      if (next) next.focus();
+    }
+  });
+
+  backdrop.addEventListener("click", closeDetail);
+
+  /* ---------------- 分类 chips ---------------- */
+  function renderChips() {
+    chipsEl.innerHTML = CATS.map(c => {
+      const n = c === "全部" ? COMMANDS.length : COMMANDS.filter(x => x.c === c).length;
+      return `<button class="chip" type="button" data-cat="${esc(c)}"
+        aria-pressed="${c === activeCat}">${esc(c)} <span style="opacity:.6">${n}</span></button>`;
+    }).join("");
+  }
+
+  chipsEl.addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    activeCat = chip.dataset.cat;
+    renderChips();
+    renderTable();
+  });
+
+  /* ---------------- 搜索 ---------------- */
+  function syncSearchState() {
+    searchBox.classList.toggle("has-value", searchInput.value.length > 0);
+  }
+
+  searchInput.addEventListener("input", () => {
+    keyword = searchInput.value.trim();
+    syncSearchState();
+    renderTable();
+  });
+
+  clearBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    keyword = "";
+    syncSearchState();
+    renderTable();
+    searchInput.focus();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    const typing = tag === "INPUT" || tag === "TEXTAREA";
+
+    if (e.key === "/" && !typing) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+    if (e.key === "Escape") {
+      if (detail.classList.contains("open") || window.innerWidth > 1080 && selectedIndex >= 0) {
+        if (window.innerWidth <= 1080) closeDetail();
+        else if (selectedIndex >= 0) closeDetail();
+      } else if (typing && searchInput.value) {
+        searchInput.value = "";
+        keyword = "";
+        syncSearchState();
+        renderTable();
+        searchInput.blur();
+      }
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    syncLayoutMetrics();
+    if (window.innerWidth > 1080) {
+      detail.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+  });
+
+  /* ---------------- 初始化 ---------------- */
+  renderChips();
+  renderTable();
+  renderDetail(null);
+  syncLayoutMetrics();
+
+  /* 中文输入法组合期间不触发筛选的补充说明：
+     input 事件在 IME 组合过程中也会触发，这里交给浏览器自身处理，
+     关键词以 trim 后的实际值匹配，不做拼音修正。 */
+})();
+</script>
+</body>
+</html>
