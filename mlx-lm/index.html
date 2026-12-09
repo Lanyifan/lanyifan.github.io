@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLX LM 命令速查</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f6;
+    --border: #e3e6ec;
+    --border-strong: #d2d7e0;
+    --text: #171a21;
+    --text-2: #5b6271;
+    --text-3: #878e9c;
+    --accent: #1d63ed;
+    --accent-soft: #e8f0fe;
+    --accent-text: #1148b8;
+    --danger: #c0392b;
+    --danger-soft: #fdecea;
+    --warn: #9a6200;
+    --warn-soft: #fdf3e2;
+    --ok: #17795e;
+    --ok-soft: #e6f4ef;
+    --code-bg: #11151d;
+    --code-text: #e6edf7;
+    --shadow: 0 1px 2px rgba(16, 22, 34, .05), 0 8px 24px -12px rgba(16, 22, 34, .18);
+    --radius: 10px;
+    /* 吸顶表头与右侧详情栏要对齐工具条底边，高度由 JS 实测后覆盖 */
+    --toolbar-h: 60px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --surface: #151b24;
+      --surface-2: #1b222c;
+      --border: #252e3b;
+      --border-strong: #34404f;
+      --text: #e6ecf5;
+      --text-2: #9aa6b8;
+      --text-3: #6f7c8f;
+      --accent: #6ea8ff;
+      --accent-soft: #16253c;
+      --accent-text: #a8cbff;
+      --danger: #ff8c80;
+      --danger-soft: #3a1d1b;
+      --warn: #f2bb61;
+      --warn-soft: #362a15;
+      --ok: #6fd3b3;
+      --ok-soft: #14312a;
+      --code-bg: #0a0e14;
+      --code-text: #dbe6f5;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px -16px rgba(0, 0, 0, .7);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* ---------- header ---------- */
+  header.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .title-block p {
+    margin: 4px 0 0;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+
+  .title-block code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    margin: 0 0 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .search {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 200px;
+  }
+
+  .search svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-3);
+    pointer-events: none;
+  }
+
+  .search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 74px 0 38px;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  .search input::placeholder { color: var(--text-3); }
+
+  .search input:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 2px 10px -4px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .search .kbd {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    padding: 1px 6px;
+    background: var(--surface-2);
+    pointer-events: none;
+  }
+
+  .search .clear-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .search.has-value .clear-btn { display: block; }
+  .search.has-value .kbd { display: none; }
+
+  .chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 6px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+
+  .chip:hover { border-color: var(--text-3); color: var(--text); }
+
+  .chip:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .count {
+    color: var(--text-3);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ---------- layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* 表格在卡片内独立滚动：吸顶表头只贴卡片顶边，不再依赖工具条偏移。
+     高度按视口扣除工具条留白，避免整页被 69 行表格拉成超长滚动。 */
+  .table-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100vh - var(--toolbar-h) - 40px);
+    border-radius: inherit;
+  }
+
+  table.cmds {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  table.cmds thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  table.cmds tbody tr {
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background .12s;
+  }
+
+  table.cmds tbody tr:last-child { border-bottom: 0; }
+
+  table.cmds tbody tr:hover { background: var(--surface-2); }
+
+  table.cmds tbody tr:focus-visible {
+    outline: none;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  table.cmds tbody tr.active {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  table.cmds td {
+    padding: 11px 14px;
+    vertical-align: top;
+  }
+
+  td.col-cmd {
+    white-space: nowrap;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  td.col-cmd .prefix { color: var(--text-3); font-weight: 400; }
+
+  td.col-desc { color: var(--text-2); min-width: 180px; }
+
+  td.col-opts { color: var(--text-3); font-family: var(--mono); font-size: 11.5px; }
+
+  mark {
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--sans);
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: 1px;
+  }
+
+  .badge.risk { background: var(--danger-soft); color: var(--danger); margin-left: 6px; }
+  .badge.cat { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+
+  .empty {
+    padding: 56px 20px;
+    text-align: center;
+    color: var(--text-3);
+  }
+
+  .empty strong { display: block; color: var(--text-2); font-size: 15px; margin-bottom: 4px; }
+
+  /* ---------- detail panel ---------- */
+  aside.detail {
+    position: sticky;
+    top: calc(var(--toolbar-h) + 12px);
+    height: calc(100vh - var(--toolbar-h) - 40px);
+    max-height: calc(100vh - var(--toolbar-h) - 28px);
+    min-height: 220px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .detail-head {
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+
+  .detail-head h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+
+  .detail-head .meta {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .icon-btn:hover { color: var(--text); border-color: var(--text-3); }
+  .icon-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  .detail-body {
+    padding: 16px 18px 22px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+
+  .usage {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0 0 14px;
+  }
+
+  .desc { color: var(--text-2); margin: 0 0 18px; }
+
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .params {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 12.5px;
+  }
+
+  .params tr { border-bottom: 1px solid var(--border); }
+  .params tr:last-child { border-bottom: 0; }
+
+  .params td { padding: 8px 0; vertical-align: top; }
+
+  .params td.flag {
+    font-family: var(--mono);
+    color: var(--accent-text);
+    padding-right: 12px;
+    white-space: pre-wrap;
+    width: 46%;
+    word-break: break-word;
+  }
+
+  .params td.flag .alias { color: var(--text-3); }
+
+  .params td.desc-cell { color: var(--text-2); }
+
+  .examples { display: flex; flex-direction: column; gap: 10px; }
+
+  .example {
+    position: relative;
+    background: var(--code-bg);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .example pre {
+    margin: 0;
+    padding: 12px 44px 12px 13px;
+    color: var(--code-text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .example pre .p { color: #6b7a90; user-select: none; }
+
+  .copy-btn {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 26px;
+    height: 26px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .07);
+    color: #c8d4e4;
+    border-radius: 6px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity .12s, background .12s;
+  }
+
+  .example:hover .copy-btn,
+  .copy-btn:focus-visible { opacity: 1; }
+
+  .copy-btn:hover { background: rgba(255, 255, 255, .16); }
+  .copy-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .copy-btn svg { width: 14px; height: 14px; }
+
+  .note {
+    margin-top: 18px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    border: 1px solid transparent;
+  }
+
+  .note.tip { background: var(--ok-soft); color: var(--ok); }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note.danger { background: var(--danger-soft); color: var(--danger); }
+  .note b { font-weight: 650; }
+
+  .detail-empty {
+    padding: 48px 22px;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+
+  .detail-empty strong {
+    display: block;
+    color: var(--text-2);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .detail-empty kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+
+  .backdrop { display: none; }
+
+  /* ---------- mobile ---------- */
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+
+    /* 窄屏改由整页纵向滚动：取消表格容器的高度上限与滚动容器身份，
+       让吸顶表头相对视口生效，也避免大表格里再套一层滚动 */
+    .table-card { overflow: visible; }
+    .table-scroll {
+      max-height: none;
+      overflow: visible;
+    }
+
+    aside.detail {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(460px, 100vw);
+      height: auto;
+      max-height: none;
+      min-height: 0;
+      border-radius: 0;
+      border-top: 0;
+      border-bottom: 0;
+      border-right: 0;
+      z-index: 60;
+      transform: translateX(102%);
+      transition: transform .22s ease;
+    }
+
+    aside.detail.open { transform: translateX(0); }
+
+    .backdrop.open {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 18, .45);
+      z-index: 55;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 18px 14px 48px; }
+    .title-block h1 { font-size: 20px; }
+    .count { margin-left: 0; width: 100%; }
+    td.col-opts { display: none; }
+    table.cmds thead th.col-opts-th { display: none; }
+    .search { flex-basis: 100%; }
+    .chips { flex: 1 1 100%; }
+    .params td.flag { width: 50%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  .layout { grid-template-columns: minmax(0, 1fr) 520px; }
+  .badge.cat { margin-left: 0; }
+  .detail-head h2 { font-size: 18px; }
+  .detail-sub { margin: 4px 0 0; color: var(--text-2); font-size: 12.5px; line-height: 1.55; }
+  .md-body { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .md-body > *:first-child { margin-top: 0; }
+  .md-body h2, .md-body h3, .md-body h4, .md-body h5, .md-body h6 {
+    margin: 20px 0 8px; font-size: 13px; font-weight: 650; color: var(--text);
+    padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .md-body h2 { font-size: 14px; }
+  .md-body p { margin: 0 0 10px; color: var(--text-2); }
+  .md-body strong { color: var(--text); font-weight: 650; }
+  .md-body ul, .md-body ol { margin: 0 0 10px; padding-left: 20px; color: var(--text-2); }
+  .md-body li { margin: 3px 0; }
+  .md-body code {
+    font-family: var(--mono); font-size: 12px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 4px; padding: 0 4px;
+    color: var(--text); word-break: break-word;
+  }
+  .md-body a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .md-body a:hover { border-bottom-color: var(--accent); }
+  .md-body blockquote {
+    margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--border-strong);
+    background: var(--surface-2); border-radius: 0 6px 6px 0; color: var(--text-2);
+  }
+  .md-body blockquote p { margin: 0; }
+  .md-body hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+  .md-img { color: var(--text-3); font-size: 12px; }
+  .md-none { color: var(--text-3); }
+  .md-code { position: relative; background: var(--code-bg); border-radius: 8px; margin: 0 0 12px; overflow: hidden; }
+  .md-code pre { margin: 0; padding: 12px 44px 12px 13px; color: var(--code-text); font-size: 12px; line-height: 1.65; overflow-x: auto; }
+  .md-code pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  .md-body table.md-table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 12.5px; display: block; overflow-x: auto; }
+  .md-body table.md-table th, .md-body table.md-table td { border: 1px solid var(--border); padding: 6px 9px; vertical-align: top; text-align: left; }
+  .md-body table.md-table th { background: var(--surface-2); font-weight: 650; white-space: nowrap; }
+  .md-body table.md-table td { color: var(--text-2); }
+  .md-copy-done { color: var(--ok) !important; }
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    aside.detail { width: min(560px, 100vw); }
+  }
+  @media (max-width: 720px) {
+    td.col-cat { display: none; }
+    table.cmds thead th.col-cat-th { display: none; }
+  }
+
+  /* 选项表：与 k8s 速查页同款两列排版 */
+  .md-body .k8s-opts { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .md-body .k8s-opt { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .md-body .k8s-opt:last-child { border-bottom: 0; }
+  .md-body .k8s-opt:nth-child(even) { background: var(--surface-2); }
+  .md-body .k8s-flag code { font-family: var(--mono); font-size: 12px; color: var(--accent-text); font-weight: 600; }
+  .md-body .k8s-flag-d { margin-top: 3px; color: var(--text-2); font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; }
+  .md-body .k8s-count { display: inline-block; margin-left: 4px; padding: 0 7px; font-size: 11px;
+    font-weight: 600; color: var(--text-3); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; vertical-align: 1px; }
+  .detail-sub code { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
+  @media (max-width: 1080px) {
+    table.cmds { table-layout: fixed; }
+    td.col-cmd { white-space: normal; overflow-wrap: anywhere; }
+    td.col-desc { overflow-wrap: anywhere; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1>MLX LM 命令速查</h1>
+      <p>收录 <strong id="total">21</strong> 条命令 · 基于 mlx-lm 0.29.1 本机帮助与 API 签名 · 说明列为中文，点击任意行查看参数、示例与注意事项</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search" id="searchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="search" type="search" placeholder="搜索命令、中文说明、选项或签名，如 量化 / lora / --temp" autocomplete="off" spellcheck="false" aria-label="搜索 mlx_lm 命令">
+      <span class="kbd" id="kbdHint">/</span>
+      <button class="clear-btn" id="clearBtn" type="button" aria-label="清空搜索">&times;</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="按分类筛选"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+
+  <div class="layout">
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="cmds" id="table">
+          <thead>
+            <tr>
+              <th style="width: 26%">命令</th>
+              <th style="width: 54%">说明</th>
+              <th class="col-cat-th" style="width: 20%">分类</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <strong>没有匹配的命令</strong>
+        换个关键词，或点「全部」清除分类筛选。
+      </div>
+    </div>
+
+    <aside class="detail" id="detail" aria-label="命令详情">
+      <div class="detail-empty" id="detailEmpty">
+        <strong>选择左侧任意命令</strong>
+        查看完整手册、参数说明与示例。<br>
+        按 <kbd>/</kbd> 可直接搜索。
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+
+
+</body>
+<script>
+window.__MLX_CMD_DATA__ = {"cats": ["生成与推理", "转换与量化", "微调与评估", "运维与工具", "Python API"], "items": [{"n": "mlx_lm.cache_prompt", "d": "把长提示词的 KV 缓存存成文件，供 generate 复用", "s": "mlx_lm.cache_prompt [OPTIONS]", "c": "生成与推理", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.cache_prompt [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003ecat prompt.txt | mlx_lm.cache_prompt \\\n  --model mlx-community/Qwen2.5-7B-Instruct-4bit \\\n  --prompt - \\\n  --prompt-cache-file long_doc.safetensors\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e13\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe path to the local model directory or Hugging Face repo.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--adapter-path ADAPTER_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eOptional path for the trained adapter weights and config.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--trust-remote-code\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eEnable trusting remote code for tokenizer\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--eos-token EOS_TOKEN\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eEnd of sequence token for tokenizer\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--ignore-chat-template\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse the raw prompt without the tokenizer's chat template.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--use-default-chat-template\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse the default chat template\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-kv-size MAX_KV_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSet the maximum key-value cache size\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--prompt-cache-file PROMPT_CACHE_FILE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe file to save the prompt cache in\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--prompt PROMPT\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMessage to be processed by the model ('-' reads from stdin)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--kv-bits KV_BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of bits for KV cache quantization. Defaults to no quantization.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--kv-group-size KV_GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eGroup size for KV cache quantization.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--quantized-kv-start QUANTIZED_KV_START\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eWhen --kv-bits is set, start quantizing the KV cache from this step onwards.\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e缓存文件按模型与 token 序列保存，换模型后不能复用。\u003c/li\u003e\n\u003cli\u003e长文档多轮提问时能省掉重复 prefill，效果近似于对话前缀缓存。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.chat", "d": "进入多轮对话 REPL", "s": "mlx_lm.chat [OPTIONS]", "c": "生成与推理", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.chat [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.chat\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.chat --model mlx-community/Qwen2.5-7B-Instruct-4bit\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.chat --model mlx-community/Llama-3.2-3B-Instruct-4bit \\\n  --adapter-path adapters --temp 0.7\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e12\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe path to the local model directory or Hugging Face repo.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--trust-remote-code\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eEnable trusting remote code for tokenizer\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--adapter-path ADAPTER_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eOptional path for the trained adapter weights and config.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--temp TEMP\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling temperature\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--top-p TOP_P\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling top-p\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--xtc-probability XTC_PROBABILITY\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eProbability of XTC sampling to happen each next token\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--xtc-threshold XTC_THRESHOLD\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThresold the probs of each next token candidate to be sampled by XTC\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePRNG seed\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-kv-size MAX_KV_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSet the maximum key-value cache size\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-tokens MAX_TOKENS, -m MAX_TOKENS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMaximum number of tokens to generate\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--system-prompt SYSTEM_PROMPT\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSystem prompt to be used for the chat template\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003eREPL 内可用 /exit 退出、/clear 清空上下文；上下文在整个进程生命周期内保留。\u003c/li\u003e\n\u003cli\u003e对话默认套用 tokenizer 自带的 chat template。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.generate", "d": "用模型生成文本（单轮提示词）", "s": "mlx_lm.generate [OPTIONS]", "c": "生成与推理", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.generate [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.generate --prompt \"How tall is Mt Everest?\"\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.generate \\\n  --model mlx-community/Qwen2.5-7B-Instruct-4bit \\\n  --prompt \"用三句话解释 Transformer\" \\\n  --max-tokens 200 --temp 0.7 --top-p 0.9\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003ecat prompt.txt | mlx_lm.generate --prompt - --max-tokens 512\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.generate \\\n  --prompt-cache-file long_doc.safetensors \\\n  --prompt \"\\nSummarize the above text.\"\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e28\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe path to the local model directory or Hugging Face repo. If no model is specified, then mlx-community/Llama-3.2-3B-Instruct-4bit is used.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--trust-remote-code\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eEnable trusting remote code for tokenizer\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--adapter-path ADAPTER_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eOptional path for the trained adapter weights and config.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--extra-eos-token EXTRA_EOS_TOKEN [EXTRA_EOS_TOKEN ...]\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eAdd tokens in the list of eos tokens that stop generation.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--system-prompt SYSTEM_PROMPT\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSystem prompt to be used for the chat template\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--prompt PROMPT, -p PROMPT\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMessage to be processed by the model ('-' reads from stdin)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--prefill-response PREFILL_RESPONSE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePrefill response to be used for the chat template\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-tokens MAX_TOKENS, -m MAX_TOKENS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMaximum number of tokens to generate\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--temp TEMP\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling temperature\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--top-p TOP_P\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling top-p\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--min-p MIN_P\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling min-p\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--top-k TOP_K\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling top-k\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--xtc-probability XTC_PROBABILITY\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eProbability of XTC sampling to happen each next token\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--xtc-threshold XTC_THRESHOLD\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThresold the probs of each next token candidate to be sampled by XTC\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--min-tokens-to-keep MIN_TOKENS_TO_KEEP\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMinimum tokens to keep for min-p sampling.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePRNG seed\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--ignore-chat-template\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse the raw prompt without the tokenizer's chat template.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--use-default-chat-template\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse the default chat template\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--chat-template-config CHAT_TEMPLATE_CONFIG\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eAdditional config for `apply_chat_template`. Should be a dictionary of string keys to values represented as a JSON decodable string.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--verbose VERBOSE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eLog verbose output when 'True' or 'T' or only print the response when 'False' or 'F'\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-kv-size MAX_KV_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSet the maximum key-value cache size\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--prompt-cache-file PROMPT_CACHE_FILE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eA file containing saved KV caches to avoid recomputing them\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--kv-bits KV_BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of bits for KV cache quantization. Defaults to no quantization.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--kv-group-size KV_GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eGroup size for KV cache quantization.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--quantized-kv-start QUANTIZED_KV_START\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eWhen --kv-bits is set, start quantizing the KV cache from this step onwards.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--draft-model DRAFT_MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eA model to be used for speculative decoding.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-draft-tokens NUM_DRAFT_TOKENS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of tokens to draft when using speculative decoding.\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e未指定 --model 时默认使用 mlx-community/Llama-3.2-3B-Instruct-4bit，首次运行会从 Hugging Face 下载。\u003c/li\u003e\n\u003cli\u003e--prompt - 从标准输入读取提示词；--prompt-cache-file 指定的缓存里已记录模型，此时无需再传 --model。\u003c/li\u003e\n\u003cli\u003e--trust-remote-code 会执行模型仓库里的自定义代码，只对完全信任的仓库开启。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.server", "d": "启动兼容 OpenAI 接口的 HTTP 推理服务", "s": "mlx_lm.server [OPTIONS]", "c": "生成与推理", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.server [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.server --model mlx-community/Qwen2.5-7B-Instruct-4bit --port 8080\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003ecurl http://127.0.0.1:8080/v1/chat/completions \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"messages\":[{\"role\":\"user\",\"content\":\"hello\"}],\"max_tokens\":64}'\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e17\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe path to the MLX model weights, tokenizer, and config\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--adapter-path ADAPTER_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eOptional path for the trained adapter weights and config.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--host HOST\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eHost for the HTTP server (default: 127.0.0.1)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--port PORT\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePort for the HTTP server (default: 8080)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--draft-model DRAFT_MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eA model to be used for speculative decoding.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-draft-tokens NUM_DRAFT_TOKENS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of tokens to draft when using speculative decoding.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--trust-remote-code\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eEnable trusting remote code for tokenizer\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--log-level {DEBUG,INFO,WARNING,ERROR,CRITICAL}\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSet the logging level (default: INFO)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--chat-template CHAT_TEMPLATE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSpecify a chat template for the tokenizer\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--use-default-chat-template\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse the default chat template\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--temp TEMP\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDefault sampling temperature (default: 0.0)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--top-p TOP_P\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDefault nucleus sampling top-p (default: 1.0)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--top-k TOP_K\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDefault top-k sampling (default: 0, disables top-k)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--min-p MIN_P\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDefault min-p sampling (default: 0.0, disables min-p)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-tokens MAX_TOKENS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDefault maximum number of tokens to generate (default: 512)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--chat-template-args CHAT_TEMPLATE_ARGS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eA JSON formatted string of arguments for the tokenizer's apply_chat_template, e.g. '{\"enable_thinking\":false}'\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e默认只监听 127.0.0.1:8080。改成 --host 0.0.0.0 会把推理能力暴露给整个网络，而该服务本身不带认证，只能放在受控网段或反向代理鉴权之后。\u003c/li\u003e\n\u003cli\u003e--max-tokens / --temp 等是服务端默认采样参数，请求体可以覆盖。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.awq", "d": "基于激活感知（AWQ）的权重量化", "s": "mlx_lm.awq [OPTIONS]", "c": "转换与量化", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.awq [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.awq --model mlx-community/Qwen2.5-7B-Instruct-bf16 \\\n  --mlx-path ./mlx_model_awq --bits 4 --group-size 64\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e10\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model, -m MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e待量化模型，默认 mlx-community/Qwen2.5-7B-Instruct-bf16\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--mlx-path MLX_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e量化结果保存目录，默认 mlx_model\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--bits BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e权重量化位数，默认 4\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--group-size GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e权重量化分组大小，默认 64\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--embed-bits EMBED_BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eembedding 层量化位数，默认 4\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--embed-group-size EMBED_GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eembedding 层量化分组大小，默认 32\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-samples NUM_SAMPLES\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e校准样本数，默认 128\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--sequence-length SEQUENCE_LENGTH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e校准序列长度，默认 512\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--n-grid N_GRID\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e搜索网格大小，默认 20\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e随机种子，默认 123\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e默认模型是 mlx-community/Qwen2.5-7B-Instruct-bf16。\u003c/li\u003e\n\u003cli\u003e本机 mlx-lm 0.29.1 在 Python 3.9 下无法启动该子命令（源码用了 PEP 604 的 `A | None` 注解），换 Python 3.10+ 再运行。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.convert", "d": "把 Hugging Face 模型转换为 MLX 格式，可同时量化与上传", "s": "mlx_lm.convert [OPTIONS]", "c": "转换与量化", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.convert [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.convert --hf-path mistralai/Mistral-7B-Instruct-v0.3 -q\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.convert \\\n  --hf-path mistralai/Mistral-7B-Instruct-v0.3 \\\n  -q --q-bits 4 --q-group-size 64 \\\n  --mlx-path ./mlx_model\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.convert \\\n  --hf-path mistralai/Mistral-7B-Instruct-v0.3 \\\n  -q --upload-repo mlx-community/my-4bit-mistral\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e12\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--hf-path HF_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to the Hugging Face model.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--mlx-path MLX_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to save the MLX model.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-q, --quantize\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eGenerate a quantized model.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--q-group-size Q_GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eGroup size for quantization.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--q-bits Q_BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eBits per weight for quantization.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--q-mode {affine,mxfp4}\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe quantization mode.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--quant-predicate {mixed_2_6,mixed_3_4,mixed_3_6,mixed_4_6}\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMixed-bit quantization recipe.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--dtype {float16,bfloat16,float32}\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eType to save the non-quantized parameters. Defaults to config.json's `torch_dtype` or the current model weights dtype.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--upload-repo UPLOAD_REPO\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe Hugging Face repo to upload the model to.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-d, --dequantize\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDequantize a quantized model.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--trust-remote-code\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eTrust remote code when loading tokenizer.\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e默认输出目录是当前路径下的 mlx_model。\u003c/li\u003e\n\u003cli\u003e--upload-repo 需要本机已 hf auth login，模型会被公开到你指定的仓库。\u003c/li\u003e\n\u003cli\u003e--trust-remote-code 会执行模型仓库里的自定义代码，只对完全信任的仓库开启。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.dwq", "d": "蒸馏式权重量化（DWQ），用量化模型对齐原始模型", "s": "mlx_lm.dwq [OPTIONS]", "c": "转换与量化", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.dwq [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.dwq --model mlx-community/Qwen2.5-7B-Instruct-bf16 \\\n  --mlx-path ./mlx_model_dwq --bits 4 --group-size 64\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.dwq --model \u0026lt;TEACHER_MODEL\u0026gt; \\\n  --quantized-model \u0026lt;STUDENT_MLX_MODEL\u0026gt; \\\n  --mlx-path ./mlx_model_dwq --bits 4\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e16\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL, -m MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eA model to distill from for DWQ. If `quantized-model` is not given the student model will be this model quantized according to `bits` and `group- size`.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--quantized-model QUANTIZED_MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eAn already quantized model (the student model) to improve with DWQ.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--mlx-path MLX_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to save the quantized model.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--bits BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eBits per weight for quantization.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--group-size GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eGroup size for quantization.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-samples NUM_SAMPLES\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of samples to use for training.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-seq-length MAX_SEQ_LENGTH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e训练时的最大序列长度\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e随机种子\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--learning-rate LEARNING_RATE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e蒸馏训练的学习率\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--batch-size BATCH_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e蒸馏训练的 minibatch 大小\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--data-path DATA_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eA Hugging Face dataset which is compatible with an mlx-lm dataset format.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--grad-checkpoint\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse gradient checkpointing to reduce memory use.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--target-dir TARGET_DIR\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDirectory to save/load targets.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--targets-only\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eCompute the targets and exit.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--pipeline\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse pipeline parallel instead of data parallel.\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e不给 --quantized-model 时，学生模型就是 --model 按 --bits/--group-size 直接量化得到的结果。\u003c/li\u003e\n\u003cli\u003e--targets-only 只计算目标值后退出，--pipeline 走流水线并行。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.dynamic_quant", "d": "按敏感度给不同层分配不同位宽的混合量化", "s": "mlx_lm.dynamic_quant [OPTIONS]", "c": "转换与量化", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.dynamic_quant [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.dynamic_quant \\\n  --model mlx-community/Qwen2.5-7B-Instruct-bf16 \\\n  --mlx-path ./mlx_model_dynamic --target-bpw 4.5\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.dynamic_quant --model \u0026lt;MODEL\u0026gt; --mlx-path \u0026lt;OUT_DIR\u0026gt; \\\n  --sensitivities sensitivities.json --report-ppl\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e13\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL, -m MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e待量化的模型（本地目录或 Hugging Face 仓库）\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--mlx-path MLX_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to save the model\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e随机种子\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--sensitivities SENSITIVITIES\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to a pre-computed sensitivity JSON file.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--target-bpw TARGET_BPW\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eTarget bits per weight.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--low-bits LOW_BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e对敏感层使用的高位宽，单位为 bit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--low-group-size LOW_GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e对敏感层使用的高位宽量化分组大小\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--high-bits HIGH_BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e对不敏感层使用的低位宽，单位为 bit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--high-group-size HIGH_GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e对不敏感层使用的低位宽量化分组大小\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--report-ppl\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eCompute the perplexity of the base and quantized models.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--grad-checkpoint\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse gradient checkpointing to reduce memory use.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--accumulation-dtype {float32,bfloat16}\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eWhat type to use to accumulate the gradients for the sensitivities\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e--target-bpw 是整体目标平均位宽，命令会据此在 low/high 位宽之间分配。\u003c/li\u003e\n\u003cli\u003e--sensitivities 可以复用预先算好的敏感度文件，省去重新评估。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.gptq", "d": "基于校准数据做 GPTQ 量化", "s": "mlx_lm.gptq [OPTIONS]", "c": "转换与量化", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.gptq [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.gptq \\\n  --model mlx-community/Qwen2.5-7B-Instruct-bf16 \\\n  --mlx-path ./mlx_model_gptq \\\n  --bits 4 --group-size 64 --num-samples 128\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e10\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL, -m MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e待量化的模型（本地目录或 Hugging Face 仓库）\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--mlx-path MLX_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e量化结果保存目录，默认 mlx_model\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--bits BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eQuantization bits for GPTQ layers\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--group-size GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eQuantization group size for GPTQ layers\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--fallback-bits FALLBACK_BITS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eQuantization bits for non-GPTQ layers\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--fallback-group-size FALLBACK_GROUP_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eQuantization group size for non-GPTQ layers\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-samples NUM_SAMPLES\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of samples from the calibration dataset, use -1 for all.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--sequence-length SEQUENCE_LENGTH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSequence length for the calibration data.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e随机种子，默认 123\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003eGPTQ 需要校准数据跑到每一层，耗时明显长于 convert 的直接量化。\u003c/li\u003e\n\u003cli\u003e--fallback-bits 用于不适合 GPTQ 的层（如 embedding / lm_head）。\u003c/li\u003e\n\u003cli\u003e该命令帮助文本缺描述，选项含义按源码 help 与参数名整理。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.evaluate", "d": "用 lm-evaluation-harness 跑标准评测集", "s": "mlx_lm.evaluate [OPTIONS]", "c": "微调与评估", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.evaluate [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003epip install \"mlx-lm[evaluate]\"\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.evaluate --model mlx-community/Qwen2.5-7B-Instruct-4bit \\\n  --tasks mmlu --batch-size 8 --limit 100\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e16\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eModel to evaluate（必填）\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--tasks TASK [TASK ...]\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e要评测的任务名，可多个（必填）\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--output-dir OUTPUT_DIR\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e结果文件输出目录，默认当前目录\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--batch-size BATCH_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eBatch size，默认 16\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-shots NUM_SHOTS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eFew-shot 示例数量\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-tokens MAX_TOKENS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e生成的最大 token 数，优先于任务自身的默认值\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--limit LIMIT\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e每个任务限制的样本数\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e随机种子，默认 123\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--fewshot-as-multiturn\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e把 few-shot 示例作为多轮对话而不是单轮提供\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--apply-chat-template / --no-apply-chat-template\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e是否套用 chat template，模型自带模板时默认开启\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--chat-template-args CHAT_TEMPLATE_ARGS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e传给 apply_chat_template 的 JSON 参数，如 '{\"enable_thinking\":false}'\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--confirm-run-unsafe-code\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e确认允许运行会执行不可信代码的评测任务\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--trust-remote-code\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003e允许执行 tokenizer 仓库里的远程代码\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--temp TEMP\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling temperature，默认 0.0\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--top-p TOP_P\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling top-p，默认 1.0\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--top-k TOP_K\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSampling top-k，默认 0（关闭）\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e需要额外安装 lm-eval：pip install 'mlx-lm[evaluate]'，否则子命令导入即失败。\u003c/li\u003e\n\u003cli\u003e部分任务会执行任务仓库里的代码，必须显式加 --confirm-run-unsafe-code 才会运行。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.fuse", "d": "把训练好的 adapter 合并进基础模型", "s": "mlx_lm.fuse [OPTIONS]", "c": "微调与评估", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.fuse [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.fuse --model mlx-community/Llama-3.2-3B-Instruct-4bit \\\n  --adapter-path adapters --save-path ./fused_model\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.fuse --model \u0026lt;MODEL\u0026gt; --adapter-path \u0026lt;ADAPTER_DIR\u0026gt; \\\n  --save-path \u0026lt;OUT_DIR\u0026gt; --export-gguf --gguf-path model-f16.gguf\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e8\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe path to the local model directory or Hugging Face repo.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--save-path SAVE_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe path to save the fused model.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--adapter-path ADAPTER_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to the trained adapter weights and config.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--upload-repo UPLOAD_REPO\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe Hugging Face repo to upload the model to.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--dequantize\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eGenerate a dequantized model.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--export-gguf\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eExport model weights in GGUF format.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--gguf-path GGUF_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to save the exported GGUF format model weights. Default is ggml- model-f16.gguf.\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e合并后得到普通模型目录，可直接给 generate/chat/server 使用。\u003c/li\u003e\n\u003cli\u003e基础模型是量化模型时，--dequantize 先反量化再合并。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.lora", "d": "LoRA / DoRA / 全量参数微调", "s": "mlx_lm.lora [OPTIONS]", "c": "微调与评估", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.lora [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.lora --model mlx-community/Llama-3.2-3B-Instruct-4bit \\\n  --train --data ./data --batch-size 4 --iters 600\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.lora --model mlx-community/Llama-3.2-3B-Instruct-4bit \\\n  --train --data ./data -c lora_config.yaml\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.lora --model mlx-community/Llama-3.2-3B-Instruct-4bit \\\n  --adapter-path adapters --test\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e26\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe path to the local model directory or Hugging Face repo.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--train\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDo training\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--data DATA\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDirectory with {train, valid, test}.jsonl files or the name of a Hugging Face dataset (e.g., 'mlx-community/wikisql')\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--fine-tune-type {lora,dora,full}\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eType of fine-tuning to perform: lora, dora, or full.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--optimizer {adam,adamw,muon,sgd,adafactor}\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eOptimizer to use for training: adam, adamw, sgd, or adafactor.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--mask-prompt\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMask the prompt in the loss when training\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-layers NUM_LAYERS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of layers to fine-tune. Default is 16, use -1 for all.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--batch-size BATCH_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMinibatch size.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--iters ITERS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eIterations to train for.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--val-batches VAL_BATCHES\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of validation batches, -1 uses the entire validation set.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--learning-rate LEARNING_RATE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eAdam learning rate.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--steps-per-report STEPS_PER_REPORT\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of training steps between loss reporting.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--steps-per-eval STEPS_PER_EVAL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of training steps between validations.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--grad-accumulation-steps GRAD_ACCUMULATION_STEPS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of steps to accumulate before each optimizer update.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--resume-adapter-file RESUME_ADAPTER_FILE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eLoad path to resume training from the given fine-tuned weights.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--adapter-path ADAPTER_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSave/load path for the fine-tuned weights.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--save-every SAVE_EVERY\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSave the model every N iterations.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--test\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eEvaluate on the test set after training\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--test-batches TEST_BATCHES\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of test set batches, -1 uses the entire test set.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--max-seq-length MAX_SEQ_LENGTH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eMaximum sequence length.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-c CONFIG, --config CONFIG\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eA YAML configuration file with the training options\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--grad-checkpoint\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eUse gradient checkpointing to reduce memory use.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--report-to REPORT_TO\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eServices to report logs to ('wandb', 'swanlab', or 'wandb,swanlab').\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--project-name PROJECT_NAME\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eProject name for logging. Defaults to the name of the root directory.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe PRNG seed\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e--data 目录里放 {train,valid,test}.jsonl，也可以直接给 Hugging Face 数据集名。\u003c/li\u003e\n\u003cli\u003e--fine-tune-type full 是全量微调，显存与磁盘占用远高于 lora/dora。\u003c/li\u003e\n\u003cli\u003e量化模型可以直接做 LoRA；配 --grad-checkpoint 可进一步降内存。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.perplexity", "d": "在数据集上计算模型的困惑度（perplexity）", "s": "mlx_lm.perplexity [OPTIONS]", "c": "微调与评估", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.perplexity [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.perplexity --model mlx-community/Qwen2.5-7B-Instruct-4bit \\\n  --batch-size 4 --sequence-length 2048 --num-samples 64\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e7\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to model or Hugging Face model ID\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--batch-size BATCH_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eBatch size for evaluation\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--sequence-length SEQUENCE_LENGTH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eSequence length for evaluation\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-samples NUM_SAMPLES\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of samples to use (-1 for all available)\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--data-path DATA_PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eA Hugging Face dataset which is compatible with an mlx-lm dataset format.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--seed SEED\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eRandom seed for data sampling\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e数值越低越好，常用于量化前后对比模型质量损失。\u003c/li\u003e\n\u003cli\u003e--data-path 需要 mlx-lm 数据集格式的 Hugging Face 数据集。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.benchmark", "d": "测量提示词处理与生成速度", "s": "mlx_lm.benchmark [OPTIONS]", "c": "运维与工具", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.benchmark [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.benchmark --model mlx-community/Qwen2.5-7B-Instruct-4bit \\\n  -p 512 -g 128 -b 1 -n 5\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e6\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--model MODEL\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe path to the local model directory or Hugging Face repo. If no model is specified, then mlx-community/Llama-3.2-3B-Instruct-4bit is used.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--prompt-tokens PROMPT_TOKENS, -p PROMPT_TOKENS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eLength of prompt\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--generation-tokens GENERATION_TOKENS, -g GENERATION_TOKENS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eLength of completion\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--batch-size BATCH_SIZE, -b BATCH_SIZE\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eBatch size\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--num-trials NUM_TRIALS, -n NUM_TRIALS\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eNumber of timing trials\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e输出 prompt tokens/s、generation tokens/s 等吞吐指标。\u003c/li\u003e\n\u003cli\u003e不同 -p/-g 长度分别对应 prefill 与 decode 场景，建议两组都跑。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.manage", "d": "扫描与清理 Hugging Face 缓存里的 MLX 模型", "s": "mlx_lm.manage [OPTIONS]", "c": "运维与工具", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.manage [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.manage --scan\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.manage --scan --pattern qwen2.5\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.manage --delete --pattern qwen2.5\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e4\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--scan\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eScan Hugging Face cache for mlx models.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--delete\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eDelete models matching the given pattern.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--pattern PATTERN\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eModel repos contain the pattern.\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e--delete 会按模式删除缓存目录，执行前先 --scan 确认命中的仓库列表。\u003c/li\u003e\n\u003cli\u003e模式是子串匹配，写得过宽（如 --pattern 4bit）会删掉多个模型。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.upload", "d": "把本地 MLX 模型上传到 Hugging Face Hub", "s": "mlx_lm.upload [OPTIONS]", "c": "运维与工具", "h": "\u003ch3 class=\"md-h\"\u003e用法\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.upload [OPTIONS]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emlx_lm.upload --path ./mlx_model --upload-repo mlx-community/my-model-4bit\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e选项 \u003cspan class=\"k8s-count\"\u003e3\u003c/span\u003e\u003c/h3\u003e\n\u003cdiv class=\"k8s-opts\"\u003e\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e-h, --help\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eshow this help message and exit\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--path PATH\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003ePath to the MLX model.\u003c/div\u003e\u003c/div\u003e\n\u003cdiv class=\"k8s-opt\"\u003e\u003cdiv class=\"k8s-flag\"\u003e\u003ccode\u003e--upload-repo UPLOAD_REPO\u003c/code\u003e\u003c/div\u003e\u003cdiv class=\"k8s-flag-d\"\u003eThe Hugging Face repo to upload the model to.\u003c/div\u003e\u003c/div\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e上传是公开可见的操作，先确认仓库名与模型是否允许公开。\u003c/li\u003e\n\u003cli\u003e需要本机已登录 Hugging Face（hf auth login）。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.batch_generate()", "d": "批量生成，多段提示词并行解码", "s": "batch_generate()", "c": "Python API", "h": "\u003ch3 class=\"md-h\"\u003e签名\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003ebatch_generate(model, tokenizer, prompts, prompt_caches=None, max_tokens=128, verbose=False, return_prompt_caches=False, **kwargs) -\u0026gt; BatchResponse\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003efrom mlx_lm import load, batch_generate\n\nmodel, tokenizer = load(\"mlx-community/Qwen2.5-7B-Instruct-4bit\")\n\nprompts = [tokenizer.encode(p) for p in [\"hello\", \"写一句诗\"]]\nresponse = batch_generate(model, tokenizer, prompts, max_tokens=128)\nfor text in response.texts:\n    print(text)\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003eprompts 需要是 token id 列表的列表，先用 tokenizer.encode 编码。\u003c/li\u003e\n\u003cli\u003emax_tokens 可以是单个整数，也可以是与提示词数量等长的列表。\u003c/li\u003e\n\u003cli\u003ereturn_prompt_caches=True 时返回提示词缓存，可用于后续复用前缀。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.convert()", "d": "在代码里做模型转换、量化与上传", "s": "convert()", "c": "Python API", "h": "\u003ch3 class=\"md-h\"\u003e签名\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003econvert(hf_path, mlx_path=\"mlx_model\", quantize=False, q_group_size=64, q_bits=4, upload_repo=None, **kwargs)\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003efrom mlx_lm import convert\n\nrepo = \"mistralai/Mistral-7B-Instruct-v0.3\"\nupload_repo = \"mlx-community/My-Mistral-7B-Instruct-v0.3-4bit\"\n\nconvert(repo, quantize=True, upload_repo=upload_repo)\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e函数签名随版本演进，剩余参数以 help(convert) 的输出为准。\u003c/li\u003e\n\u003cli\u003e上传是公开动作，仓库名与可见性请先确认。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.generate()", "d": "同步生成完整回答，返回整段文本", "s": "generate()", "c": "Python API", "h": "\u003ch3 class=\"md-h\"\u003e签名\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003egenerate(model, tokenizer, prompt, verbose=False, **kwargs) -\u0026gt; str\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003efrom mlx_lm import load, generate\n\nmodel, tokenizer = load(\"mlx-community/Mistral-7B-Instruct-v0.3-4bit\")\n\nprompt = \"Write a story about Einstein\"\nmessages = [{\"role\": \"user\", \"content\": prompt}]\nprompt = tokenizer.apply_chat_template(messages, add_generation_prompt=True)\n\ntext = generate(model, tokenizer, prompt=prompt, verbose=True)\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003efrom mlx_lm.sample_utils import make_sampler\n\nsampler = make_sampler(temp=0.7, top_p=0.9)\ntext = generate(model, tokenizer, prompt=prompt, max_tokens=256, sampler=sampler)\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003eprompt 可以是字符串，也可以是 token id 列表（已自行套过 chat template 时用）。\u003c/li\u003e\n\u003cli\u003e采样参数（max_tokens、sampler、logits_processors 等）通过 **kwargs 传入。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.load()", "d": "按本地路径或 Hugging Face 仓库名加载模型与 tokenizer", "s": "load()", "c": "Python API", "h": "\u003ch3 class=\"md-h\"\u003e签名\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003eload(path_or_hf_repo, tokenizer_config=None, model_config=None, adapter_path=None, lazy=False, return_config=False, revision=None)\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003efrom mlx_lm import load\n\nmodel, tokenizer = load(\"mlx-community/Mistral-7B-Instruct-v0.3-4bit\")\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003emodel, tokenizer = load(\n    \"qwen/Qwen-7B\",\n    tokenizer_config={\"eos_token\": \"\u0026lt;|endoftext|\u0026gt;\", \"trust_remote_code\": True},\n)\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003e# 加载 LoRA adapter；revision 可锁定仓库的提交或分支\nmodel, tokenizer = load(\u0026lt;REPO_OR_PATH\u0026gt;, adapter_path=\u0026lt;ADAPTER_DIR\u0026gt;, revision=\"main\")\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003etrust_remote_code 会让 transformers 执行远端仓库里的代码，只对完全信任的仓库开启。\u003c/li\u003e\n\u003cli\u003elazy=True 延迟加载权重，适合只看结构或做参数统计。\u003c/li\u003e\n\u003cli\u003ereturn_config=True 时返回三元组，额外给出模型配置。\u003c/li\u003e\u003c/ul\u003e"}, {"n": "mlx_lm.stream_generate()", "d": "流式生成，逐个 token 产出生成结果对象", "s": "stream_generate()", "c": "Python API", "h": "\u003ch3 class=\"md-h\"\u003e签名\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003estream_generate(model, tokenizer, prompt, max_tokens=256, draft_model=None, **kwargs) -\u0026gt; Generator[GenerationResponse]\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e示例\u003c/h3\u003e\n\u003cdiv class=\"md-code\"\u003e\u003cpre\u003e\u003ccode class=\"lang-bash\"\u003efrom mlx_lm import load, stream_generate\n\nmodel, tokenizer = load(\"mlx-community/Mistral-7B-Instruct-v0.3-4bit\")\n\nprompt = \"Write a story about Einstein\"\nfor response in stream_generate(model, tokenizer, prompt, max_tokens=512):\n    print(response.text, end=\"\", flush=True)\nprint()\u003c/code\u003e\u003c/pre\u003e\u003c/div\u003e\n\u003ch3 class=\"md-h\"\u003e注意事项\u003c/h3\u003e\n\u003cul\u003e\u003cli\u003e每次迭代拿到一个 GenerationResponse，其中的 text 是本次新增的片段。\u003c/li\u003e\n\u003cli\u003edraft_model 用于投机解码，需要与主模型同 tokenizer 的小模型。\u003c/li\u003e\u003c/ul\u003e"}]};
+</script>
+<script>
+
+(function () {
+  "use strict";
+  var DATA  = window.__MLX_CMD_DATA__;
+  var ITEMS = DATA.items;
+  var CATS  = ["全部"].concat(DATA.cats);
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var searchBox  = $("#searchBox");
+  var searchInput= $("#search");
+  var clearBtn   = $("#clearBtn");
+  var chipsEl    = $("#chips");
+  var tbody      = $("#tbody");
+  var table      = $("#table");
+  var emptyState = $("#empty");
+  var countEl    = $("#count");
+  var detail     = $("#detail");
+  var backdrop   = $("#backdrop");
+
+  ITEMS.forEach(function (it) {
+    it.x = (it.n + ' ' + it.d + ' ' + it.c + ' ' + it.s + ' ' + it.h)
+      .replace(/<[^>]+>/g, ' ').toLowerCase();
+  });
+
+  var activeCat = "全部";
+  var keyword = "";
+  var selectedIndex = -1;
+  var visible = [];
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function highlight(text) {
+    if (!keyword) return esc(text);
+    var low = text.toLowerCase(), k = keyword.toLowerCase();
+    var idx = low.indexOf(k);
+    if (idx < 0) return esc(text);
+    return esc(text.slice(0, idx)) + "<mark>" + esc(text.slice(idx, idx + k.length)) + "</mark>" +
+      esc(text.slice(idx + k.length));
+  }
+
+  function matches(item) {
+    if (activeCat !== "全部" && item.c !== activeCat) return false;
+    if (!keyword) return true;
+    var k = keyword.toLowerCase();
+    return item.n.toLowerCase().indexOf(k) >= 0 ||
+           item.d.toLowerCase().indexOf(k) >= 0 ||
+           item.c.toLowerCase().indexOf(k) >= 0 ||
+           item.x.indexOf(k) >= 0;
+  }
+
+  function renderTable() {
+    visible = ITEMS.filter(matches);
+    emptyState.hidden = visible.length > 0;
+    table.hidden = visible.length === 0;
+
+    tbody.innerHTML = visible.map(function (item, i) {
+      var idx = ITEMS.indexOf(item);
+      return '<tr tabindex="0" role="button" data-i="' + idx + '" data-v="' + i + '"' +
+        ' aria-label="查看 ' + esc(item.n) + ' 的详细手册"' +
+        (idx === selectedIndex ? ' class="active" aria-current="true"' : '') + '>' +
+        '<td class="col-cmd">' + highlight(item.n) + '</td>' +
+        '<td class="col-desc">' + highlight(item.d) + '</td>' +
+        '<td class="col-cat"><span class="badge cat">' + esc(item.c) + '</span></td>' +
+        '</tr>';
+    }).join('');
+
+    countEl.textContent = '共 ' + ITEMS.length + ' 条 · 命中 ' + visible.length + ' 条';
+  }
+
+  function renderDetail(item) {
+    if (!item) {
+      detail.innerHTML = '<div class="detail-empty"><strong>选择左侧任意命令</strong>' +
+        '查看完整手册、参数说明与示例。<br>按 <kbd>/</kbd> 可直接搜索。</div>';
+      return;
+    }
+    detail.innerHTML =
+      '<div class="detail-head"><div>' +
+        '<h2>' + esc(item.n) + '</h2>' +
+        '<p class="detail-sub">' + esc(item.d) + (item.s ? ' · <code>' + esc(item.s) + '</code>' : '') + '</p>' +
+        '<div class="meta"><span class="badge cat">' + esc(item.c) + '</span></div>' +
+      '</div>' +
+      '<button class="icon-btn" id="closeDetail" type="button" aria-label="关闭详情">&times;</button></div>' +
+      '<div class="detail-body"><div class="md-body">' + item.h + '</div></div>';
+
+    $("#closeDetail").addEventListener("click", closeDetail);
+
+    detail.querySelectorAll(".md-code .copy-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var pre = btn.parentNode.querySelector("pre");
+        copyText(pre ? pre.textContent : "", function () {
+          btn.classList.add("md-copy-done");
+          btn.setAttribute("aria-label", "已复制");
+          setTimeout(function () {
+            btn.classList.remove("md-copy-done");
+            btn.setAttribute("aria-label", "复制代码");
+          }, 1200);
+        });
+      });
+    });
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { /* 复制不可用时静默失败 */ }
+    document.body.removeChild(ta);
+  }
+
+  function selectRow(item) {
+    selectedIndex = ITEMS.indexOf(item);
+    renderTable();
+    renderDetail(item);
+    detail.classList.add("open");
+    backdrop.classList.add("open");
+    detail.querySelector(".detail-body").scrollTop = 0;
+    if (window.innerWidth <= 1080) {
+      var btn = $("#closeDetail");
+      if (btn) btn.focus({ preventScroll: true });
+    }
+    var active = tbody.querySelector("tr.active");
+    if (active && window.innerWidth > 1080) active.scrollIntoView({ block: "nearest" });
+  }
+
+  function closeDetail() {
+    detail.classList.remove("open");
+    backdrop.classList.remove("open");
+    if (window.innerWidth > 1080) {
+      renderDetail(null);
+      selectedIndex = -1;
+      renderTable();
+    }
+  }
+
+  tbody.addEventListener("click", function (e) {
+    var tr = e.target.closest("tr[data-i]");
+    if (!tr) return;
+    selectRow(ITEMS[Number(tr.dataset.i)]);
+  });
+
+  tbody.addEventListener("keydown", function (e) {
+    var tr = e.target.closest("tr[data-i]");
+    if (!tr) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectRow(ITEMS[Number(tr.dataset.i)]);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      var next = e.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling;
+      if (next) next.focus();
+    }
+  });
+
+  backdrop.addEventListener("click", closeDetail);
+
+  function renderChips() {
+    chipsEl.innerHTML = CATS.map(function (c) {
+      var n = c === "全部" ? ITEMS.length : ITEMS.filter(function (x) { return x.c === c; }).length;
+      return '<button class="chip" type="button" data-cat="' + esc(c) + '" aria-pressed="' +
+        (c === activeCat) + '">' + esc(c) + ' <span style="opacity:.6">' + n + '</span></button>';
+    }).join("");
+  }
+
+  chipsEl.addEventListener("click", function (e) {
+    var chip = e.target.closest(".chip");
+    if (!chip) return;
+    activeCat = chip.dataset.cat;
+    renderChips();
+    renderTable();
+  });
+
+  function syncSearchState() {
+    searchBox.classList.toggle("has-value", searchInput.value.length > 0);
+  }
+
+  searchInput.addEventListener("input", function () {
+    keyword = searchInput.value.trim();
+    syncSearchState();
+    renderTable();
+  });
+
+  clearBtn.addEventListener("click", function () {
+    searchInput.value = "";
+    keyword = "";
+    syncSearchState();
+    renderTable();
+    searchInput.focus();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA";
+
+    if (e.key === "/" && !typing) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+    if (e.key === "Escape") {
+      if (window.innerWidth <= 1080 && detail.classList.contains("open")) {
+        closeDetail();
+      } else if (window.innerWidth > 1080 && selectedIndex >= 0) {
+        closeDetail();
+      } else if (typing && searchInput.value) {
+        searchInput.value = "";
+        keyword = "";
+        syncSearchState();
+        renderTable();
+        searchInput.blur();
+      }
+    }
+  });
+
+  function syncLayoutMetrics() {
+    var tb = $(".toolbar");
+    document.documentElement.style.setProperty("--toolbar-h", (tb ? tb.offsetHeight : 60) + "px");
+  }
+
+  window.addEventListener("resize", function () {
+    syncLayoutMetrics();
+    if (window.innerWidth > 1080) {
+      detail.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+  });
+
+  renderChips();
+  renderTable();
+  renderDetail(null);
+  syncLayoutMetrics();
+})();
+
+</script>
+</body>
+</html>
