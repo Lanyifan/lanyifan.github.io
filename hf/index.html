@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hugging Face 命令速查</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f6;
+    --border: #e3e6ec;
+    --border-strong: #d2d7e0;
+    --text: #171a21;
+    --text-2: #5b6271;
+    --text-3: #878e9c;
+    --accent: #1d63ed;
+    --accent-soft: #e8f0fe;
+    --accent-text: #1148b8;
+    --danger: #c0392b;
+    --danger-soft: #fdecea;
+    --warn: #9a6200;
+    --warn-soft: #fdf3e2;
+    --ok: #17795e;
+    --ok-soft: #e6f4ef;
+    --code-bg: #11151d;
+    --code-text: #e6edf7;
+    --shadow: 0 1px 2px rgba(16, 22, 34, .05), 0 8px 24px -12px rgba(16, 22, 34, .18);
+    --radius: 10px;
+    /* 吸顶表头与右侧详情栏要对齐工具条底边，高度由 JS 实测后覆盖 */
+    --toolbar-h: 60px;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117;
+      --surface: #151b24;
+      --surface-2: #1b222c;
+      --border: #252e3b;
+      --border-strong: #34404f;
+      --text: #e6ecf5;
+      --text-2: #9aa6b8;
+      --text-3: #6f7c8f;
+      --accent: #6ea8ff;
+      --accent-soft: #16253c;
+      --accent-text: #a8cbff;
+      --danger: #ff8c80;
+      --danger-soft: #3a1d1b;
+      --warn: #f2bb61;
+      --warn-soft: #362a15;
+      --ok: #6fd3b3;
+      --ok-soft: #14312a;
+      --code-bg: #0a0e14;
+      --code-text: #dbe6f5;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 12px 32px -16px rgba(0, 0, 0, .7);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* ---------- header ---------- */
+  header.top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .title-block h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .title-block p {
+    margin: 4px 0 0;
+    color: var(--text-2);
+    font-size: 13px;
+  }
+
+  .title-block code {
+    font-family: var(--mono);
+    font-size: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 0;
+    margin: 0 0 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+  }
+
+  .search {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 200px;
+  }
+
+  .search svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--text-3);
+    pointer-events: none;
+  }
+
+  .search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 74px 0 38px;
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+
+  .search input::placeholder { color: var(--text-3); }
+
+  .search input:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 2px 10px -4px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+
+  .search .kbd {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-3);
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    padding: 1px 6px;
+    background: var(--surface-2);
+    pointer-events: none;
+  }
+
+  .search .clear-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .search.has-value .clear-btn { display: block; }
+  .search.has-value .kbd { display: none; }
+
+  .chips {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 6px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar { display: none; }
+
+  .chip {
+    font: inherit;
+    font-size: 12.5px;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    padding: 6px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+
+  .chip:hover { border-color: var(--text-3); color: var(--text); }
+
+  .chip:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .count {
+    color: var(--text-3);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ---------- layout ---------- */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 440px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  /* 表格在卡片内独立滚动：吸顶表头只贴卡片顶边，不再依赖工具条偏移。
+     高度按视口扣除工具条留白，避免整页被 69 行表格拉成超长滚动。 */
+  .table-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: calc(100vh - var(--toolbar-h) - 40px);
+    border-radius: inherit;
+  }
+
+  table.cmds {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  table.cmds thead th {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  table.cmds tbody tr {
+    cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    transition: background .12s;
+  }
+
+  table.cmds tbody tr:last-child { border-bottom: 0; }
+
+  table.cmds tbody tr:hover { background: var(--surface-2); }
+
+  table.cmds tbody tr:focus-visible {
+    outline: none;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  table.cmds tbody tr.active {
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+
+  table.cmds td {
+    padding: 11px 14px;
+    vertical-align: top;
+  }
+
+  td.col-cmd {
+    white-space: nowrap;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  td.col-cmd .prefix { color: var(--text-3); font-weight: 400; }
+
+  td.col-desc { color: var(--text-2); min-width: 180px; }
+
+  td.col-opts { color: var(--text-3); font-family: var(--mono); font-size: 11.5px; }
+
+  mark {
+    background: color-mix(in srgb, var(--accent) 32%, transparent);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--sans);
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+    vertical-align: 1px;
+  }
+
+  .badge.risk { background: var(--danger-soft); color: var(--danger); margin-left: 6px; }
+  .badge.cat { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border); }
+
+  .empty {
+    padding: 56px 20px;
+    text-align: center;
+    color: var(--text-3);
+  }
+
+  .empty strong { display: block; color: var(--text-2); font-size: 15px; margin-bottom: 4px; }
+
+  /* ---------- detail panel ---------- */
+  aside.detail {
+    position: sticky;
+    top: calc(var(--toolbar-h) + 12px);
+    height: calc(100vh - var(--toolbar-h) - 40px);
+    max-height: calc(100vh - var(--toolbar-h) - 28px);
+    min-height: 220px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .detail-head {
+    padding: 16px 18px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+
+  .detail-head h2 {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    word-break: break-word;
+  }
+
+  .detail-head .meta {
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn {
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+
+  .icon-btn:hover { color: var(--text); border-color: var(--text-3); }
+  .icon-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+
+  .detail-body {
+    padding: 16px 18px 22px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+  }
+
+  .usage {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: pre;
+    margin: 0 0 14px;
+  }
+
+  .desc { color: var(--text-2); margin: 0 0 18px; }
+
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 650;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin: 0 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .params {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    font-size: 12.5px;
+  }
+
+  .params tr { border-bottom: 1px solid var(--border); }
+  .params tr:last-child { border-bottom: 0; }
+
+  .params td { padding: 8px 0; vertical-align: top; }
+
+  .params td.flag {
+    font-family: var(--mono);
+    color: var(--accent-text);
+    padding-right: 12px;
+    white-space: pre-wrap;
+    width: 46%;
+    word-break: break-word;
+  }
+
+  .params td.flag .alias { color: var(--text-3); }
+
+  .params td.desc-cell { color: var(--text-2); }
+
+  .examples { display: flex; flex-direction: column; gap: 10px; }
+
+  .example {
+    position: relative;
+    background: var(--code-bg);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .example pre {
+    margin: 0;
+    padding: 12px 44px 12px 13px;
+    color: var(--code-text);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.65;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .example pre .p { color: #6b7a90; user-select: none; }
+
+  .copy-btn {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 26px;
+    height: 26px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    background: rgba(255, 255, 255, .07);
+    color: #c8d4e4;
+    border-radius: 6px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+    transition: opacity .12s, background .12s;
+  }
+
+  .example:hover .copy-btn,
+  .copy-btn:focus-visible { opacity: 1; }
+
+  .copy-btn:hover { background: rgba(255, 255, 255, .16); }
+  .copy-btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .copy-btn svg { width: 14px; height: 14px; }
+
+  .note {
+    margin-top: 18px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    border: 1px solid transparent;
+  }
+
+  .note.tip { background: var(--ok-soft); color: var(--ok); }
+  .note.warn { background: var(--warn-soft); color: var(--warn); }
+  .note.danger { background: var(--danger-soft); color: var(--danger); }
+  .note b { font-weight: 650; }
+
+  .detail-empty {
+    padding: 48px 22px;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 13px;
+  }
+
+  .detail-empty strong {
+    display: block;
+    color: var(--text-2);
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .detail-empty kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+
+  .backdrop { display: none; }
+
+  /* ---------- mobile ---------- */
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+
+    /* 窄屏改由整页纵向滚动：取消表格容器的高度上限与滚动容器身份，
+       让吸顶表头相对视口生效，也避免大表格里再套一层滚动 */
+    .table-card { overflow: visible; }
+    .table-scroll {
+      max-height: none;
+      overflow: visible;
+    }
+
+    aside.detail {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(460px, 100vw);
+      height: auto;
+      max-height: none;
+      min-height: 0;
+      border-radius: 0;
+      border-top: 0;
+      border-bottom: 0;
+      border-right: 0;
+      z-index: 60;
+      transform: translateX(102%);
+      transition: transform .22s ease;
+    }
+
+    aside.detail.open { transform: translateX(0); }
+
+    .backdrop.open {
+      display: block;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 18, .45);
+      z-index: 55;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .wrap { padding: 18px 14px 48px; }
+    .title-block h1 { font-size: 20px; }
+    .count { margin-left: 0; width: 100%; }
+    td.col-opts { display: none; }
+    table.cmds thead th.col-opts-th { display: none; }
+    .search { flex-basis: 100%; }
+    .chips { flex: 1 1 100%; }
+    .params td.flag { width: 50%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  .layout { grid-template-columns: minmax(0, 1fr) 520px; }
+  .badge.cat { margin-left: 0; }
+  .detail-head h2 { font-size: 18px; }
+  .detail-sub { margin: 4px 0 0; color: var(--text-2); font-size: 12.5px; line-height: 1.55; }
+  .md-body { font-size: 13px; line-height: 1.7; color: var(--text); }
+  .md-body > *:first-child { margin-top: 0; }
+  .md-body h2, .md-body h3, .md-body h4, .md-body h5, .md-body h6 {
+    margin: 20px 0 8px; font-size: 13px; font-weight: 650; color: var(--text);
+    padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .md-body h2 { font-size: 14px; }
+  .md-body p { margin: 0 0 10px; color: var(--text-2); }
+  .md-body strong { color: var(--text); font-weight: 650; }
+  .md-body ul, .md-body ol { margin: 0 0 10px; padding-left: 20px; color: var(--text-2); }
+  .md-body li { margin: 3px 0; }
+  .md-body code {
+    font-family: var(--mono); font-size: 12px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 4px; padding: 0 4px;
+    color: var(--text); word-break: break-word;
+  }
+  .md-body a { color: var(--accent-text); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+  .md-body a:hover { border-bottom-color: var(--accent); }
+  .md-body blockquote {
+    margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--border-strong);
+    background: var(--surface-2); border-radius: 0 6px 6px 0; color: var(--text-2);
+  }
+  .md-body blockquote p { margin: 0; }
+  .md-body hr { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+  .md-img { color: var(--text-3); font-size: 12px; }
+  .md-none { color: var(--text-3); }
+  .md-code { position: relative; background: var(--code-bg); border-radius: 8px; margin: 0 0 12px; overflow: hidden; }
+  .md-code pre { margin: 0; padding: 12px 44px 12px 13px; color: var(--code-text); font-size: 12px; line-height: 1.65; overflow-x: auto; }
+  .md-code pre code { background: none; border: 0; padding: 0; color: inherit; font-size: inherit; }
+  .md-body table.md-table { width: 100%; border-collapse: collapse; margin: 0 0 12px; font-size: 12.5px; display: block; overflow-x: auto; }
+  .md-body table.md-table th, .md-body table.md-table td { border: 1px solid var(--border); padding: 6px 9px; vertical-align: top; text-align: left; }
+  .md-body table.md-table th { background: var(--surface-2); font-weight: 650; white-space: nowrap; }
+  .md-body table.md-table td { color: var(--text-2); }
+  .md-copy-done { color: var(--ok) !important; }
+  /* 代码块复制按钮：模板只绑定了事件，按钮需由 renderDetail 注入 */
+  .md-code:hover .copy-btn, .md-code .copy-btn:focus-visible { opacity: 1; }
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    aside.detail { width: min(560px, 100vw); }
+  }
+  @media (max-width: 720px) {
+    td.col-cat { display: none; }
+    table.cmds thead th.col-cat-th { display: none; }
+  }
+
+  /* 选项表：与 k8s 速查页同款两列排版 */
+  .md-body .k8s-opts { margin: 0 0 12px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .md-body .k8s-opt { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  .md-body .k8s-opt:last-child { border-bottom: 0; }
+  .md-body .k8s-opt:nth-child(even) { background: var(--surface-2); }
+  .md-body .k8s-flag code { font-family: var(--mono); font-size: 12px; color: var(--accent-text); font-weight: 600; }
+  .md-body .k8s-flag-d { margin-top: 3px; color: var(--text-2); font-size: 12.5px; line-height: 1.6; overflow-wrap: anywhere; }
+  .md-body .k8s-count { display: inline-block; margin-left: 4px; padding: 0 7px; font-size: 11px;
+    font-weight: 600; color: var(--text-3); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; vertical-align: 1px; }
+  .detail-sub code { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
+  @media (max-width: 1080px) {
+    table.cmds { table-layout: fixed; }
+    td.col-cmd { white-space: normal; overflow-wrap: anywhere; }
+    td.col-desc { overflow-wrap: anywhere; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1>Hugging Face 命令速查</h1>
+      <p>收录 <strong id="total">28</strong> 条命令 · 基于 huggingface_hub 0.36.2 / <code>hf</code> CLI 本机帮助整理 · 说明列为中文，点击任意行查看参数、示例与注意事项</p>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="search" id="searchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="search" type="search" placeholder="搜索命令、中文说明、选项或签名，如 download / 上传 / --revision" autocomplete="off" spellcheck="false" aria-label="搜索 Hugging Face 命令">
+      <span class="kbd" id="kbdHint">/</span>
+      <button class="clear-btn" id="clearBtn" type="button" aria-label="清空搜索">&times;</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="按分类筛选"></div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </div>
+
+  <div class="layout">
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="cmds" id="table">
+          <thead>
+            <tr>
+              <th style="width: 26%">命令</th>
+              <th style="width: 54%">说明</th>
+              <th class="col-cat-th" style="width: 20%">分类</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" hidden>
+        <strong>没有匹配的命令</strong>
+        换个关键词，或点「全部」清除分类筛选。
+      </div>
+    </div>
+
+    <aside class="detail" id="detail" aria-label="命令详情">
+      <div class="detail-empty" id="detailEmpty">
+        <strong>选择左侧任意命令</strong>
+        查看完整手册、参数说明与示例。<br>
+        按 <kbd>/</kbd> 可直接搜索。
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+
+
+
+</body>
+<script>
+window.__HF_CMD_DATA__ = {"cats":["认证与账号","下载","上传","仓库管理","缓存管理","Jobs（云端运行）","环境与诊断"],"items":[{"n":"hf auth login","d":"用 Access Token 登录 Hub，令牌保存在本地令牌文件","s":"hf auth login [--token TOKEN] [--add-to-git-credential]","c":"认证与账号","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf auth login</code></pre></div><p>交互式粘贴 Token。Token 在 <code>https://huggingface.co/settings/tokens</code> 生成，只勾选所需权限（读模型给 <code>read</code>，要上传再加 <code>write</code>）。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\"># 交互式登录（推荐，避免令牌进入 shell history）\nhf auth login\n\n# 从环境变量注入，避免明文写在命令行\nhf auth login --token \"$HF_TOKEN\"\n\n# 同时写入 git 凭据助手，方便 git clone / push\nhf auth login --add-to-git-credential</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">2</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">直接提供 Token；不传则交互输入</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--add-to-git-credential</code></div><div class=\"k8s-flag-d\">把 Token 写入 git credential helper，后续 git 操作免输入</div></div></div><blockquote><p><strong>注意：</strong>命令行传 <code>--token</code> 会进 shell 历史与 <code>ps</code> 输出。优先交互输入或从环境变量展开，不要粘贴明文。</p></blockquote>"},{"n":"hf auth whoami","d":"查看当前登录的账号与 Token 权限","s":"hf auth whoami","c":"认证与账号","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf auth whoami</code></pre></div><p>返回当前用户的用户名、所属组织，以及 Token 的权限范围（是否有 write / 组织访问）。排查「为什么 push 403」时先跑这条。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf auth whoami\n\n# 只想确认是否已登录（脚本里用），判断退出码即可\nhf auth whoami >/dev/null 2>&1 && echo logged-in || echo not-logged-in</code></pre></div>"},{"n":"hf auth list","d":"列出本地保存的所有 Token 条目（不含令牌明文）","s":"hf auth list","c":"认证与账号","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf auth list</code></pre></div><p>显示已保存的 Token 名称与来源，用于多账号场景确认当前有哪些凭据可用。</p><blockquote><p><strong>提示：</strong>输出不含 Token 明文；即便如此，截图外发前也应确认不含内部账号名。</p></blockquote>"},{"n":"hf auth switch","d":"在多个已保存的 Token 之间切换","s":"hf auth switch [--token-name TOKEN_NAME] [--add-to-git-credential]","c":"认证与账号","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf auth switch</code></pre></div><p>不传参数时交互选择；传 <code>--token-name</code> 直接切换。适合个人号与组织号并存的场景。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf auth list              # 先看有哪些\nhf auth switch --token-name work-org\nhf auth whoami            # 确认切换生效</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">2</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token-name TOKEN_NAME</code></div><div class=\"k8s-flag-d\">要切换到的 Token 名称</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--add-to-git-credential</code></div><div class=\"k8s-flag-d\">切换后同步更新 git 凭据助手</div></div></div>"},{"n":"hf auth logout","d":"登出并删除本地保存的 Token","s":"hf auth logout [--token-name TOKEN_NAME]","c":"认证与账号","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf auth logout</code></pre></div><p>不传参数时清理默认 Token；传 <code>--token-name</code> 只清指定条目。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf auth logout                    # 登出默认账号\nhf auth logout --token-name work-org\nhf auth whoami                    # 应提示未登录</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">1</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token-name TOKEN_NAME</code></div><div class=\"k8s-flag-d\">只登出指定名称的 Token</div></div></div><blockquote><p><strong>风险：</strong>共享机器、CI 调试收尾、或 Token 疑似泄露时，登出后还应到网页端<strong>吊销</strong>该 Token —— 本地删除不等于服务端失效。</p></blockquote>"},{"n":"hf download","d":"从 Hub 下载模型 / 数据集 / Space 文件到缓存或指定目录","s":"hf download [--repo-type {model,dataset,space}] [--revision REV] [--include GLOB...] [--exclude GLOB...] [--local-dir DIR] repo_id [filenames ...]","c":"下载","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf download repo_id [filenames ...] [OPTIONS]</code></pre></div><p>默认下载到 HF 缓存（<code>~/.cache/huggingface/hub</code>），由本地依赖自动复用；<code>--local-dir</code> 则落到普通目录，适合要自己管理权重的场景。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\"># 下载整个模型仓库到缓存\nhf download meta-llama/Llama-3.1-8B-Instruct\n\n# 只取部分文件（含 glob），避免拉几十 GB\nhf download meta-llama/Llama-3.1-8B-Instruct \\\n  --include \"*.safetensors\" \"*.json\"\n\n# 排除大文件权重\nhf download some-org/some-model --exclude \"*.safetensors\" \"*.bin\"\n\n# 下载数据集到普通目录\nhf download tatsu-lab/alpaca --repo-type dataset --local-dir ./data/alpaca\n\n# 锁定版本，保证可复现\nhf download Qwen/Qwen2.5-7B-Instruct --revision v0.1</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">10</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo-type</code></div><div class=\"k8s-flag-d\">仓库类型：model（默认）/ dataset / space</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--revision REVISION</code></div><div class=\"k8s-flag-d\">分支、tag 或 commit hash；生产配置建议锁定 commit</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--include GLOB...</code></div><div class=\"k8s-flag-d\">只下载匹配的文件（可多个）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--exclude GLOB...</code></div><div class=\"k8s-flag-d\">排除匹配的文件（可多个）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--cache-dir DIR</code></div><div class=\"k8s-flag-d\">自定义缓存目录</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--local-dir DIR</code></div><div class=\"k8s-flag-d\">下载到普通目录而非缓存（不建符号链接）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--force-download</code></div><div class=\"k8s-flag-d\">即使已缓存也重新下载</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--max-workers N</code></div><div class=\"k8s-flag-d\">并发下载线程数</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">私有仓库用的 Token；优先用已登录态</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--quiet</code></div><div class=\"k8s-flag-d\">关闭进度条，只打印路径（适合脚本）</div></div></div><blockquote><p><strong>注意：</strong>来源不明的仓库可能包含自定义代码（<code>trust_remote_code</code>）。只从可信组织拉取，并在加载前核对 <code>config.json</code> 中的 <code>auto_map</code>。</p></blockquote>"},{"n":"hf upload","d":"上传单个文件或整个目录，生成一次 commit（推荐用于小体量）","s":"hf upload [--repo-type TYPE] [--revision REV] [--private] [--include GLOB...] [--exclude GLOB...] [--create-pr] repo_id [local_path] [path_in_repo]","c":"上传","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf upload repo_id [local_path] [path_in_repo] [OPTIONS]</code></pre></div><p>仓库不存在时自动创建（加 <code>--private</code> 建私有仓）。整个目录上传会保留相对路径。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\"># 上传单个文件到仓库根目录\nhf upload my-org/my-model ./config.json\n\n# 上传整个目录，指定仓库内路径\nhf upload my-org/my-model ./dist models/v1\n\n# 新建私有仓库并上传\nhf upload my-org/my-dataset ./data --repo-type dataset --private\n\n# 以 PR 方式提交，便于评审后再合并\nhf upload my-org/my-model ./config.json --create-pr\n\n# 只传白名单后缀，避免把日志/密钥传上去\nhf upload my-org/my-model ./out --include \"*.json\" \"*.safetensors\"</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">12</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo-type</code></div><div class=\"k8s-flag-d\">model（默认）/ dataset / space</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--revision REV</code></div><div class=\"k8s-flag-d\">目标分支；不存在时自动建分支</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--private</code></div><div class=\"k8s-flag-d\">仓库不存在时创建为私有（已存在则忽略）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--include GLOB...</code></div><div class=\"k8s-flag-d\">只上传匹配文件</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--exclude GLOB...</code></div><div class=\"k8s-flag-d\">排除匹配文件</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--delete GLOB...</code></div><div class=\"k8s-flag-d\">提交同时删除仓库中匹配的文件</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--commit-message MSG</code></div><div class=\"k8s-flag-d\">提交信息首行</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--commit-description DESC</code></div><div class=\"k8s-flag-d\">提交信息正文</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--create-pr</code></div><div class=\"k8s-flag-d\">以 Pull Request 形式提交</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--every MINUTES</code></div><div class=\"k8s-flag-d\">后台定时提交（周期性同步本地目录）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token；优先用已登录态</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--quiet</code></div><div class=\"k8s-flag-d\">关闭进度条</div></div></div><blockquote><p><strong>风险：</strong>Hub 仓库<strong>一旦 push 即公开可查</strong>（私有仓需显式创建）。上传前用 <code>--include</code> 白名单 + 本地 <code>git status</code> 双重确认，切勿把 <code>.env</code>、令牌、内网地址带上去。</p></blockquote>"},{"n":"hf upload-large-folder","d":"分片、可续传地上传大目录（模型权重等）","s":"hf upload-large-folder [--repo-type TYPE] [--revision REV] [--private] [--num-workers N] repo_id local_path","c":"上传","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf upload-large-folder repo_id local_path [OPTIONS]</code></pre></div><p>与 <code>hf upload</code> 的区别：走多线程分片、支持断点续传，适合几十 GB 以上的权重目录。单次 commit 上传用 <code>hf upload</code> 更简单。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf upload-large-folder my-org/my-model ./ckpt-final\n\n# 控制并发，避免占满上行带宽\nhf upload-large-folder my-org/my-model ./ckpt-final --num-workers 4</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">7</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo-type</code></div><div class=\"k8s-flag-d\">model / dataset / space</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--revision REV</code></div><div class=\"k8s-flag-d\">目标分支或 PR 引用</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--private</code></div><div class=\"k8s-flag-d\">仓库不存在时创建为私有</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--include / --exclude</code></div><div class=\"k8s-flag-d\">按 glob 过滤文件</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--num-workers N</code></div><div class=\"k8s-flag-d\">并发上传协程数</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--no-report / --no-bars</code></div><div class=\"k8s-flag-d\">关闭汇总报告 / 进度条（CI 里用）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><blockquote><p><strong>注意：</strong>大文件上传耗时且不可撤销地写入历史。发布前确认 <code>LICENSE</code> 与权重的分发许可允许公开。</p></blockquote>"},{"n":"hf repo create","d":"在 Hub 上新建模型 / 数据集 / Space 仓库","s":"hf repo create [--repo-type TYPE] [--space_sdk {gradio,streamlit,docker,static}] [--private] [--exist-ok] repo_id","c":"仓库管理","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo create repo_id [OPTIONS]</code></pre></div><p><code>repo_id</code> 可只写仓库名（落到当前用户命名空间），也可写 <code>org/name</code>。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo create my-model                       # 公开模型仓\nhf repo create my-org/internal-ds --repo-type dataset --private\nhf repo create my-demo --repo-type space --space_sdk gradio\n\n# 幂等：已存在时不报错，适合脚本重复执行\nhf repo create my-model --exist-ok</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">6</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo-type</code></div><div class=\"k8s-flag-d\">model（默认）/ dataset / space</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--space_sdk</code></div><div class=\"k8s-flag-d\">Space 类型：gradio / streamlit / docker / static（建 space 时必填）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--private</code></div><div class=\"k8s-flag-d\">创建为私有仓库</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--exist-ok</code></div><div class=\"k8s-flag-d\">仓库已存在时不报错</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--resource-group-id</code></div><div class=\"k8s-flag-d\">仅企业版组织可用，指定资源组</div></div></div><blockquote><p><strong>注意：</strong>默认创建<strong>公开</strong>仓库（除非组织默认私有）。内部数据务必加 <code>--private</code>。</p></blockquote>"},{"n":"hf repo tag list","d":"列出仓库的所有 tag","s":"hf repo tag list [--repo-type TYPE] repo_id","c":"仓库管理","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo tag list repo_id [--repo-type TYPE]</code></pre></div><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo tag list my-org/my-model\nhf repo tag list my-org/my-ds --repo-type dataset</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">2</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo-type</code></div><div class=\"k8s-flag-d\">model / dataset / space</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">私有仓库需要</div></div></div>"},{"n":"hf repo tag create","d":"为仓库打 tag（常用于标记可发布版本）","s":"hf repo tag create [-m MESSAGE] [--revision REV] [--repo-type TYPE] repo_id tag","c":"仓库管理","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo tag create repo_id tag [OPTIONS]</code></pre></div><p>tag 指向某个 revision 的快照；发布模型版本时用它固定「这一版可用」，下游可用 <code>--revision &lt;tag&gt;</code> 精确拉取。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo tag create my-org/my-model v1.0\n\nhf repo tag create my-org/my-model v1.1 \\\n  --revision main -m \"量化版，4bit，评测通过\"\n\n# 下游锁定 tag 下载\nhf download my-org/my-model --revision v1.0</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">5</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>repo_id tag</code></div><div class=\"k8s-flag-d\">位置参数：仓库 ID 与 tag 名</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-m, --message MSG</code></div><div class=\"k8s-flag-d\">tag 说明</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--revision REV</code></div><div class=\"k8s-flag-d\">要打 tag 的 git revision，默认当前主分支 HEAD</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo-type</code></div><div class=\"k8s-flag-d\">model / dataset / space</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div>"},{"n":"hf repo tag delete","d":"删除仓库上的某个 tag","s":"hf repo tag delete [-y] [--repo-type TYPE] repo_id tag","c":"仓库管理","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo tag delete repo_id tag [-y]</code></pre></div><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo tag delete my-org/my-model v1.0        # 交互确认\nhf repo tag delete my-org/my-model v1.0 -y     # 跳过确认（脚本用）</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">4</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>repo_id tag</code></div><div class=\"k8s-flag-d\">位置参数：仓库 ID 与 tag 名</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-y, --yes</code></div><div class=\"k8s-flag-d\">自动确认，不再询问</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo-type</code></div><div class=\"k8s-flag-d\">model / dataset / space</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><blockquote><p><strong>注意：</strong>删除 tag 只移除引用，不影响已有 commit；但依赖该 tag 的下游拉取会立刻失败。先确认无人引用再删。</p></blockquote>"},{"n":"hf repo-files delete","d":"按 glob 从仓库删除文件并生成一次 commit","s":"hf repo-files delete [--repo-type TYPE] [--revision REV] [--create-pr] repo_id patterns...","c":"仓库管理","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf repo-files delete repo_id 'pattern' [OPTIONS]</code></pre></div><p>通配符由 shell 先行展开会误伤本地文件，<strong>务必用引号包住 pattern</strong>。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\"># 删除仓库内所有 .ckpt 文件\nhf repo-files delete my-org/my-model \"*.ckpt\"\n\n# 以 PR 形式提交删除，评审后才生效\nhf repo-files delete my-org/my-model \"*.tmp\" --create-pr\n\n# 指定分支\nhf repo-files delete my-org/my-model \"logs/*\" --revision dev</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">6</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>repo_id patterns...</code></div><div class=\"k8s-flag-d\">位置参数：仓库 ID 与一个或多个 glob</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo-type</code></div><div class=\"k8s-flag-d\">model / dataset / space</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--revision REV</code></div><div class=\"k8s-flag-d\">目标分支；不存在时自动建分支</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--commit-message / --commit-description</code></div><div class=\"k8s-flag-d\">提交信息</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--create-pr</code></div><div class=\"k8s-flag-d\">以 PR 方式提交删除</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><blockquote><p><strong>风险：</strong>这是<strong>破坏性操作</strong>，且文件一旦提交过，历史里仍可取回但空间不释放。先用 <code>hf repo tag list</code> / 网页端确认影响范围，并优先用 <code>--create-pr</code>。</p></blockquote>"},{"n":"hf cache scan","d":"扫描本地 Hub 缓存，列出各仓库占用与使用时间","s":"hf cache scan [--dir DIR] [-v]","c":"缓存管理","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf cache scan [--dir DIR] [-v]</code></pre></div><p>默认扫描 <code>~/.cache/huggingface/hub</code>。定位「磁盘被谁吃满」时先跑这条。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf cache scan\nhf cache scan -v                    # 详细：逐个 revision\nhf cache scan --dir /data/hf-cache  # 自定义缓存目录</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">2</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--dir DIR</code></div><div class=\"k8s-flag-d\">要扫描的缓存目录，默认使用 HF 默认缓存</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-v, --verbose</code></div><div class=\"k8s-flag-d\">输出更详细（含各 revision）</div></div></div>"},{"n":"hf cache delete","d":"交互式删除缓存中的 revision（TUI 多选）","s":"hf cache delete [--dir DIR] [--disable-tui] [--sort KEY]","c":"缓存管理","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf cache delete [OPTIONS]</code></pre></div><p>默认打开 TUI 多选界面；终端不支持时加 <code>--disable-tui</code>。可先按大小 / 最近使用排序再挑。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\"># 按占用大小排序，挑大的删\nhf cache delete --sort size\n\n# 删最久没用到的\nhf cache delete --sort lastUsed\n\n# 非 TUI 终端\nhf cache delete --disable-tui</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">3</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--dir DIR</code></div><div class=\"k8s-flag-d\">缓存目录</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--disable-tui</code></div><div class=\"k8s-flag-d\">关闭 TUI，改用命令行交互（平台不支持时用）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--sort KEY</code></div><div class=\"k8s-flag-d\">排序：alphabetical / lastUpdated / lastUsed / size</div></div></div><blockquote><p><strong>注意：</strong>删除的是本地缓存副本，不会影响 Hub 上的仓库；但下次使用时需重新下载。确认没有正在运行的模型进程在用这些文件再删。</p></blockquote>"},{"n":"hf jobs run","d":"在 Hugging Face 托管算力上跑一次性的容器任务","s":"hf jobs run [--flavor FLAVOR] [--timeout DUR] [-e ENV] [-s SECRETS] [--secrets-file FILE] image [command...]","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs run [OPTIONS] IMAGE [COMMAND...]</code></pre></div><p>按需起机器跑容器，结束后自动销毁。适合批处理推理、数据集生成等一次性任务。硬件由 <code>--flavor</code> 指定。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\"># 最小示例：在 CPU 上跑一个命令\nhf jobs run python:3.12 python -c \"print('hello from HF Jobs')\"\n\n# 指定 GPU 型号与超时（30 分钟）\nhf jobs run --flavor a10g-small --timeout 30m \\\n  python:3.12 python /workspace/train.py\n\n# 传普通环境变量与密钥（密钥从文件读，避免进命令行）\nhf jobs run -e BATCH_SIZE=8 --secrets-file ./secrets.env \\\n  python:3.12 python infer.py\n\n# 把 IAM 令牌作为 secret 透传\nhf jobs run --secrets HF_TOKEN python:3.12 python -c \"import os;print(bool(os.getenv('HF_TOKEN')))\"</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">10</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>image / command...</code></div><div class=\"k8s-flag-d\">位置参数：镜像 与 要执行的命令</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--flavor FLAVOR</code></div><div class=\"k8s-flag-d\">硬件规格，默认 cpu-basic；可选 cpu-upgrade / cpu-xl / t4-small / t4-medium / l4x1 / l4x4 / l40sx1 / l40sx4 / l40sx8 / a10g-small / a10g-large / a10g-largex2 / a10g-largex4 / a100-large / h100 / h100x8</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--timeout DUR</code></div><div class=\"k8s-flag-d\">最长运行时长，如 30m、2h；不设则按平台上限</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-e, --env ENV=value</code></div><div class=\"k8s-flag-d\">普通环境变量</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-s, --secrets NAME=value</code></div><div class=\"k8s-flag-d\">密钥变量；也可只写 --secrets HF_TOKEN 透传本地令牌</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--env-file FILE</code></div><div class=\"k8s-flag-d\">从文件批量读普通环境变量</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--secrets-file FILE</code></div><div class=\"k8s-flag-d\">从文件批量读密钥变量</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-d, --detach</code></div><div class=\"k8s-flag-d\">后台运行，立即返回 Job ID</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">提交到指定命名空间（组织）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><blockquote><p><strong>风险：</strong>Jobs 会真实消耗账号算力配额。提交前确认镜像来源可信、<code>--timeout</code> 已设，并且密钥只用 <code>--secrets</code> / <code>--secrets-file</code> 注入，不要 <code>-e</code> 明文传。</p></blockquote>"},{"n":"hf jobs ps","d":"列出当前（或本组织的）Jobs","s":"hf jobs ps [-a] [--namespace NS] [-f FILTER] [--format TEMPLATE]","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs ps [OPTIONS]</code></pre></div><p>默认只列运行中的；加 <code>-a</code> 列全部。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs ps\nhf jobs ps -a                       # 含已结束的\nhf jobs ps --namespace my-org\nhf jobs ps -f status=error          # 只看失败的</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">5</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-a, --all</code></div><div class=\"k8s-flag-d\">显示所有 Jobs（默认仅运行中）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">指定命名空间，默认当前用户</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-f, --filter</code></div><div class=\"k8s-flag-d\">条件过滤，格式 key=value</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--format</code></div><div class=\"k8s-flag-d\">自定义输出模板</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div>"},{"n":"hf jobs inspect","d":"查看一个或多个 Job 的详细信息","s":"hf jobs inspect [--namespace NS] job_id...","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs inspect job_id [job_id...]</code></pre></div><p>返回镜像、flavor、状态、退出码、起止时间等。排查「为什么失败」时先看退出码与状态。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs inspect 6f1c2a9b0d\nhf jobs inspect 6f1c2a9b0d 7a2d3b4c1e</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">3</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>job_id...</code></div><div class=\"k8s-flag-d\">位置参数：一个或多个 Job ID</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">Job 所在命名空间</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div>"},{"n":"hf jobs logs","d":"拉取 Job 的标准输出日志","s":"hf jobs logs [--namespace NS] job_id","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs logs job_id [OPTIONS]</code></pre></div><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs logs 6f1c2a9b0d\nhf jobs logs 6f1c2a9b0d | tail -100     # 只看末尾\nhf jobs logs --namespace my-org 6f1c2a9b0d</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">3</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>job_id</code></div><div class=\"k8s-flag-d\">位置参数：Job ID</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">Job 所在命名空间</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><blockquote><p><strong>注意：</strong>日志可能含脚本打印的环境变量。对外转发前先 grep 一下 Token / 密码关键字。</p></blockquote>"},{"n":"hf jobs cancel","d":"取消正在运行的 Job","s":"hf jobs cancel [--namespace NS] job_id","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs cancel job_id [OPTIONS]</code></pre></div><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs cancel 6f1c2a9b0d\nhf jobs ps -a                       # 确认状态已变为 canceled</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">3</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>job_id</code></div><div class=\"k8s-flag-d\">位置参数：Job ID</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">Job 所在命名空间</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><blockquote><p><strong>注意：</strong>取消后已消耗的算力不会退回。发现任务异常请尽快 cancel，避免空跑烧配额。</p></blockquote>"},{"n":"hf jobs uv run","d":"在 HF 算力上直接跑一个 UV 单文件脚本（依赖内联声明）","s":"hf jobs uv run [--flavor FLAVOR] [--timeout DUR] [--with PKG] [-p PYTHON] script [args...]","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs uv run script.py [args...] [OPTIONS]</code></pre></div><p>脚本顶部用 PEP 723 注释声明依赖，uv 负责装环境，省去自建镜像。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\"># 脚本首行声明依赖：\n# /// script\n# requires-python = \">=3.11\"\n# dependencies = [\"transformers\", \"torch\"]\n# ///\nhf jobs uv run --flavor a10g-small --timeout 1h train.py --epochs 3\n\n# 额外注入包与 Python 版本\nhf jobs uv run --with pillow -p 3.12 script.py</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">9</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>script [args...]</code></div><div class=\"k8s-flag-d\">位置参数：脚本路径（本地文件或 URL）与参数</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--flavor FLAVOR</code></div><div class=\"k8s-flag-d\">硬件规格，同 hf jobs run</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--timeout DUR</code></div><div class=\"k8s-flag-d\">最长运行时长</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--with PKG</code></div><div class=\"k8s-flag-d\">额外注入的依赖</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-p, --python VER</code></div><div class=\"k8s-flag-d\">指定 Python 版本</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--image IMAGE</code></div><div class=\"k8s-flag-d\">使用自带 uv 的自定义镜像</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--repo REPO</code></div><div class=\"k8s-flag-d\">脚本所属仓库名（不指定则临时创建）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-e / -s / --env-file / --secrets-file</code></div><div class=\"k8s-flag-d\">环境变量与密钥注入</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><blockquote><p><strong>风险：</strong>脚本 URL 会在云端执行 —— 只跑你能审计来源的脚本，远程 URL 勿直接运行。</p></blockquote>"},{"n":"hf jobs scheduled run","d":"按周期（cron / 命名周期）创建定时 Job","s":"hf jobs scheduled run [--suspend] [--concurrency] schedule image [command...]","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs scheduled run SCHEDULE IMAGE [COMMAND...] [OPTIONS]</code></pre></div><p><code>schedule</code> 可写 <code>hourly / daily / weekly / monthly / yearly</code>，或标准 cron 表达式。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\"># 每天跑一次\nhf jobs scheduled run daily python:3.12 python daily_report.py\n\n# 每 6 小时一次（cron）\nhf jobs scheduled run \"0 */6 * * *\" python:3.12 python sync.py\n\n# 先建好但暂停，手动 resume 后再跑\nhf jobs scheduled run --suspend daily python:3.12 python job.py</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">8</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>schedule</code></div><div class=\"k8s-flag-d\">位置参数：命名周期或 cron 表达式</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>image / command...</code></div><div class=\"k8s-flag-d\">位置参数：镜像与命令</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--suspend</code></div><div class=\"k8s-flag-d\">创建后立即挂起（不自动运行）</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--concurrency</code></div><div class=\"k8s-flag-d\">允许同一 Job 多个实例并行</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-e / -s / --env-file / --secrets-file</code></div><div class=\"k8s-flag-d\">环境变量与密钥注入</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--flavor FLAVOR</code></div><div class=\"k8s-flag-d\">硬件规格</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--timeout DUR</code></div><div class=\"k8s-flag-d\">单次运行时长上限</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">目标命名空间</div></div></div><blockquote><p><strong>注意：</strong>定时任务会持续消耗配额。创建后核对频率与实际耗时，并在 <code>hf jobs scheduled ps</code> 里确认没有意外的多实例并存。</p></blockquote>"},{"n":"hf jobs scheduled ps","d":"列出已创建的定时 Job","s":"hf jobs scheduled ps [-a] [--namespace NS] [-f FILTER] [--format TEMPLATE]","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs scheduled ps [OPTIONS]</code></pre></div><p>默认隐藏已挂起的；加 <code>-a</code> 全部显示。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs scheduled ps\nhf jobs scheduled ps -a</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">5</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-a, --all</code></div><div class=\"k8s-flag-d\">包含已挂起的定时任务</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">指定命名空间</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>-f, --filter</code></div><div class=\"k8s-flag-d\">条件过滤 key=value</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--format</code></div><div class=\"k8s-flag-d\">自定义输出模板</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div>"},{"n":"hf jobs scheduled suspend","d":"暂停一个定时 Job（保留定义，不再触发）","s":"hf jobs scheduled suspend [--namespace NS] scheduled_job_id","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs scheduled suspend scheduled_job_id [OPTIONS]</code></pre></div><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs scheduled suspend 6f1c2a9b0d\nhf jobs scheduled ps -a            # 应显示 suspended</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">3</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>scheduled_job_id</code></div><div class=\"k8s-flag-d\">位置参数：定时 Job ID</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">所在命名空间</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><p>需要恢复时用 <code>hf jobs scheduled resume</code>；彻底不要了用 <code>delete</code>。</p>"},{"n":"hf jobs scheduled delete","d":"彻底删除一个定时 Job","s":"hf jobs scheduled delete [--namespace NS] scheduled_job_id","c":"Jobs（云端运行）","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs scheduled delete scheduled_job_id [OPTIONS]</code></pre></div><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf jobs scheduled delete 6f1c2a9b0d</code></pre></div><h3 class=\"md-h\">选项 <span class=\"k8s-count\">3</span></h3><div class=\"k8s-opts\"><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>scheduled_job_id</code></div><div class=\"k8s-flag-d\">位置参数：定时 Job ID</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--namespace NS</code></div><div class=\"k8s-flag-d\">所在命名空间</div></div><div class=\"k8s-opt\"><div class=\"k8s-flag\"><code>--token TOKEN</code></div><div class=\"k8s-flag-d\">指定 Token</div></div></div><blockquote><p><strong>注意：</strong>删除不可撤销。若只是临时不跑，用 <code>suspend</code> 更安全。</p></blockquote>"},{"n":"hf env","d":"打印环境信息（库版本、缓存路径、Token 状态、可选依赖）","s":"hf env","c":"环境与诊断","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf env</code></pre></div><p>提交 issue 或排查「为什么下载到别的目录」「为什么没读到 Token」时，先跑这条。输出含 <code>HF_HUB_CACHE</code>、<code>HF_TOKEN_PATH</code>、各环境变量开关的实际生效值。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf env\nhf env | grep -E 'CACHE|TOKEN|OFFLINE'</code></pre></div><blockquote><p><strong>注意：</strong>输出里的绝对路径含本机用户名。对外粘贴前先把家目录路径替换为 <code>~/</code>。</p></blockquote>"},{"n":"hf version","d":"打印 huggingface_hub 版本","s":"hf version","c":"环境与诊断","h":"<h3 class=\"md-h\">用法</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf version</code></pre></div><p>等价于旧的 <code>huggingface-cli version</code>（后者已废弃并提示改用 <code>hf version</code>）。</p><h3 class=\"md-h\">示例</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">hf version\n# 脚本里做版本断言\nhf version | grep -q '0.36' || echo 'version mismatch'</code></pre></div>"},{"n":"huggingface-cli","d":"旧版命令名，已废弃；v0.3x 起统一改用 hf","s":"huggingface-cli <command>  →  hf <command>","c":"环境与诊断","h":"<h3 class=\"md-h\">迁移对照</h3><div class=\"md-code\"><pre><code class=\"lang-bash\">huggingface-cli login     →  hf auth login\nhuggingface-cli whoami    →  hf auth whoami\nhuggingface-cli logout    →  hf auth logout\nhuggingface-cli download  →  hf download\nhuggingface-cli upload    →  hf upload\nhuggingface-cli repo      →  hf repo\nhuggingface-cli version   →  hf version\nhuggingface-cli env       →  hf env</code></pre></div><p>旧名仍可用但会打印废弃警告，脚本里出现警告行可能破坏输出解析。迁移时逐条替换命令名即可，参数基本一致。</p><blockquote><p><strong>注意：</strong>仓库脚本/CI 里若 grep 解析 <code>huggingface-cli</code> 的输出，迁移到 <code>hf</code> 后要同步改解析规则 —— 警告前缀会出现在 stderr。</p></blockquote>"}]};
+</script>
+<script>
+
+(function () {
+  "use strict";
+  var DATA  = window.__HF_CMD_DATA__;
+  var ITEMS = DATA.items;
+  var CATS  = ["全部"].concat(DATA.cats);
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var searchBox  = $("#searchBox");
+  var searchInput= $("#search");
+  var clearBtn   = $("#clearBtn");
+  var chipsEl    = $("#chips");
+  var tbody      = $("#tbody");
+  var table      = $("#table");
+  var emptyState = $("#empty");
+  var countEl    = $("#count");
+  var detail     = $("#detail");
+  var backdrop   = $("#backdrop");
+
+  ITEMS.forEach(function (it) {
+    it.x = (it.n + ' ' + it.d + ' ' + it.c + ' ' + it.s + ' ' + it.h)
+      .replace(/<[^>]+>/g, ' ').toLowerCase();
+  });
+
+  var activeCat = "全部";
+  var keyword = "";
+  var selectedIndex = -1;
+  var visible = [];
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function highlight(text) {
+    if (!keyword) return esc(text);
+    var low = text.toLowerCase(), k = keyword.toLowerCase();
+    var idx = low.indexOf(k);
+    if (idx < 0) return esc(text);
+    return esc(text.slice(0, idx)) + "<mark>" + esc(text.slice(idx, idx + k.length)) + "</mark>" +
+      esc(text.slice(idx + k.length));
+  }
+
+  function matches(item) {
+    if (activeCat !== "全部" && item.c !== activeCat) return false;
+    if (!keyword) return true;
+    var k = keyword.toLowerCase();
+    return item.n.toLowerCase().indexOf(k) >= 0 ||
+           item.d.toLowerCase().indexOf(k) >= 0 ||
+           item.c.toLowerCase().indexOf(k) >= 0 ||
+           item.x.indexOf(k) >= 0;
+  }
+
+  function renderTable() {
+    visible = ITEMS.filter(matches);
+    emptyState.hidden = visible.length > 0;
+    table.hidden = visible.length === 0;
+
+    tbody.innerHTML = visible.map(function (item, i) {
+      var idx = ITEMS.indexOf(item);
+      return '<tr tabindex="0" role="button" data-i="' + idx + '" data-v="' + i + '"' +
+        ' aria-label="查看 ' + esc(item.n) + ' 的详细手册"' +
+        (idx === selectedIndex ? ' class="active" aria-current="true"' : '') + '>' +
+        '<td class="col-cmd">' + highlight(item.n) + '</td>' +
+        '<td class="col-desc">' + highlight(item.d) + '</td>' +
+        '<td class="col-cat"><span class="badge cat">' + esc(item.c) + '</span></td>' +
+        '</tr>';
+    }).join('');
+
+    countEl.textContent = '共 ' + ITEMS.length + ' 条 · 命中 ' + visible.length + ' 条';
+  }
+
+  function renderDetail(item) {
+    if (!item) {
+      detail.innerHTML = '<div class="detail-empty"><strong>选择左侧任意命令</strong>' +
+        '查看完整手册、参数说明与示例。<br>按 <kbd>/</kbd> 可直接搜索。</div>';
+      return;
+    }
+    detail.innerHTML =
+      '<div class="detail-head"><div>' +
+        '<h2>' + esc(item.n) + '</h2>' +
+        '<p class="detail-sub">' + esc(item.d) + (item.s ? ' · <code>' + esc(item.s) + '</code>' : '') + '</p>' +
+        '<div class="meta"><span class="badge cat">' + esc(item.c) + '</span></div>' +
+      '</div>' +
+      '<button class="icon-btn" id="closeDetail" type="button" aria-label="关闭详情">&times;</button></div>' +
+      '<div class="detail-body"><div class="md-body">' + item.h + '</div></div>';
+
+    $("#closeDetail").addEventListener("click", closeDetail);
+
+    /* 为每个代码块注入复制按钮（模板缺这段） */
+    detail.querySelectorAll(".md-code").forEach(function (blk) {
+      if (blk.querySelector(".copy-btn")) return;
+      var b = document.createElement("button");
+      b.className = "copy-btn";
+      b.type = "button";
+      b.setAttribute("aria-label", "复制代码");
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+      blk.appendChild(b);
+    });
+
+    detail.querySelectorAll(".md-code .copy-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var pre = btn.parentNode.querySelector("pre");
+        copyText(pre ? pre.textContent : "", function () {
+          btn.classList.add("md-copy-done");
+          btn.setAttribute("aria-label", "已复制");
+          setTimeout(function () {
+            btn.classList.remove("md-copy-done");
+            btn.setAttribute("aria-label", "复制代码");
+          }, 1200);
+        });
+      });
+    });
+  }
+
+  function copyText(text, done) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) { /* 复制不可用时静默失败 */ }
+    document.body.removeChild(ta);
+  }
+
+  function selectRow(item) {
+    selectedIndex = ITEMS.indexOf(item);
+    renderTable();
+    renderDetail(item);
+    detail.classList.add("open");
+    backdrop.classList.add("open");
+    detail.querySelector(".detail-body").scrollTop = 0;
+    if (window.innerWidth <= 1080) {
+      var btn = $("#closeDetail");
+      if (btn) btn.focus({ preventScroll: true });
+    }
+    var active = tbody.querySelector("tr.active");
+    if (active && window.innerWidth > 1080) active.scrollIntoView({ block: "nearest" });
+  }
+
+  function closeDetail() {
+    detail.classList.remove("open");
+    backdrop.classList.remove("open");
+    if (window.innerWidth > 1080) {
+      renderDetail(null);
+      selectedIndex = -1;
+      renderTable();
+    }
+  }
+
+  tbody.addEventListener("click", function (e) {
+    var tr = e.target.closest("tr[data-i]");
+    if (!tr) return;
+    selectRow(ITEMS[Number(tr.dataset.i)]);
+  });
+
+  tbody.addEventListener("keydown", function (e) {
+    var tr = e.target.closest("tr[data-i]");
+    if (!tr) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      selectRow(ITEMS[Number(tr.dataset.i)]);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      var next = e.key === "ArrowDown" ? tr.nextElementSibling : tr.previousElementSibling;
+      if (next) next.focus();
+    }
+  });
+
+  backdrop.addEventListener("click", closeDetail);
+
+  function renderChips() {
+    chipsEl.innerHTML = CATS.map(function (c) {
+      var n = c === "全部" ? ITEMS.length : ITEMS.filter(function (x) { return x.c === c; }).length;
+      return '<button class="chip" type="button" data-cat="' + esc(c) + '" aria-pressed="' +
+        (c === activeCat) + '">' + esc(c) + ' <span style="opacity:.6">' + n + '</span></button>';
+    }).join("");
+  }
+
+  chipsEl.addEventListener("click", function (e) {
+    var chip = e.target.closest(".chip");
+    if (!chip) return;
+    activeCat = chip.dataset.cat;
+    renderChips();
+    renderTable();
+  });
+
+  function syncSearchState() {
+    searchBox.classList.toggle("has-value", searchInput.value.length > 0);
+  }
+
+  searchInput.addEventListener("input", function () {
+    keyword = searchInput.value.trim();
+    syncSearchState();
+    renderTable();
+  });
+
+  clearBtn.addEventListener("click", function () {
+    searchInput.value = "";
+    keyword = "";
+    syncSearchState();
+    renderTable();
+    searchInput.focus();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || "";
+    var typing = tag === "INPUT" || tag === "TEXTAREA";
+
+    if (e.key === "/" && !typing) {
+      e.preventDefault();
+      searchInput.focus();
+      searchInput.select();
+    }
+    if (e.key === "Escape") {
+      if (window.innerWidth <= 1080 && detail.classList.contains("open")) {
+        closeDetail();
+      } else if (window.innerWidth > 1080 && selectedIndex >= 0) {
+        closeDetail();
+      } else if (typing && searchInput.value) {
+        searchInput.value = "";
+        keyword = "";
+        syncSearchState();
+        renderTable();
+        searchInput.blur();
+      }
+    }
+  });
+
+  function syncLayoutMetrics() {
+    var tb = $(".toolbar");
+    document.documentElement.style.setProperty("--toolbar-h", (tb ? tb.offsetHeight : 60) + "px");
+  }
+
+  window.addEventListener("resize", function () {
+    syncLayoutMetrics();
+    if (window.innerWidth > 1080) {
+      detail.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+  });
+
+  renderChips();
+  renderTable();
+  renderDetail(null);
+  syncLayoutMetrics();
+})();
+
+</script>
+</body>
+</html>
